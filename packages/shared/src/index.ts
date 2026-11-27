@@ -14,5 +14,6 @@ export * from './pagination.js';
 export * from './pix-charge.js';
 export * from './pix-key.js';
 export * from './settlements.js';
+export * from './spending.js';
 export * from './split.js';
 export * from './users.js';
