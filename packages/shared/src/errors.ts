@@ -1,0 +1,32 @@
+import { z } from 'zod';
+
+/** Códigos estáveis: os clientes decidem o que fazer por eles, não pelo texto da mensagem. */
+export const errorCodeSchema = z.enum([
+  'VALIDATION_ERROR',
+  'BAD_REQUEST',
+  'UNAUTHENTICATED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'CONFLICT',
+  'PAYLOAD_TOO_LARGE',
+  'TOO_MANY_REQUESTS',
+  'INTERNAL_ERROR',
+  'DATABASE_UNAVAILABLE',
+]);
+export type ErrorCode = z.infer<typeof errorCodeSchema>;
+
+export const errorDetailSchema = z.strictObject({
+  field: z.string(),
+  message: z.string(),
+});
+export type ErrorDetail = z.infer<typeof errorDetailSchema>;
+
+/** Corpo de toda resposta de erro da API. */
+export const apiErrorSchema = z.strictObject({
+  statusCode: z.int(),
+  code: errorCodeSchema,
+  message: z.string(),
+  details: z.array(errorDetailSchema).optional(),
+  requestId: z.string().optional(),
+});
+export type ApiError = z.infer<typeof apiErrorSchema>;

@@ -7,6 +7,11 @@ const envSchema = z.object({
     protocol: /^postgres(ql)?$/,
     error: 'informe uma URL postgresql://',
   }),
+  /** Endereço da aplicação web: origem liberada no CORS e base dos links de convite. */
+  WEB_URL: z
+    .url({ protocol: /^https?$/, error: 'informe uma URL http(s)://' })
+    .default('http://localhost:5173'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
 export type Env = z.infer<typeof envSchema>;

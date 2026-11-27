@@ -1,10 +1,11 @@
-import { Controller, Get, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Logger } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiServiceUnavailableResponse } from '@nestjs/swagger';
+import { apiErrorSchema } from '@racha/shared';
+import { z } from 'zod';
+import { AppException } from '../common/errors/app.exception';
 import { PrismaService } from '../prisma/prisma.service';
 
-export interface HealthStatus {
-  status: 'ok';
-  database: 'up';
-}
+const healthSchema = z.strictObject({ status: z.literal('ok'), database: z.literal('up') });
 
 @Controller('health')
 export class HealthController {
@@ -13,16 +14,20 @@ export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get()
-  async check(): Promise<HealthStatus> {
+  @ApiOperation({ summary: 'Verifica se a API e o banco estão respondendo' })
+  @ApiOkResponse({ standardSchema: healthSchema })
+  @ApiServiceUnavailableResponse({ standardSchema: apiErrorSchema })
+  async check(): Promise<z.infer<typeof healthSchema>> {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch (error) {
       // O detalhe fica no log; a resposta não expõe informações do banco.
-      this.logger.error(
+      this.logger.error({ err: error, msg: 'Banco de dados indisponível' });
+      throw new AppException(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        'DATABASE_UNAVAILABLE',
         'Banco de dados indisponível',
-        error instanceof Error ? error.stack : error,
       );
-      throw new ServiceUnavailableException({ status: 'error', database: 'down' });
     }
 
     return { status: 'ok', database: 'up' };

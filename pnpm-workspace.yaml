@@ -7,4 +7,6 @@ allowBuilds:
   # Dependência opcional do Jest; já vem com binários prontos.
   '@parcel/watcher': false
   '@prisma/engines': true
+  # Telemetria de instalação, trazida pelo Swagger UI.
+  '@scarf/scarf': false
   prisma: true

@@ -1,17 +1,13 @@
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { createTestApp } from './utils/test-app';
 
 describe('GET /health', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication({ logger: false });
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {
@@ -33,6 +29,7 @@ describe('GET /health', () => {
 
     const response = await request(app.getHttpServer()).get('/health').expect(503);
 
-    expect(response.body).toEqual({ status: 'error', database: 'down' });
+    expect(response.body).toMatchObject({ code: 'DATABASE_UNAVAILABLE' });
+    expect(JSON.stringify(response.body)).not.toContain('10.0.0.1');
   });
 });

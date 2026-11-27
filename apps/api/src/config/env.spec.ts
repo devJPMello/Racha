@@ -8,6 +8,8 @@ describe('validateEnv', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       DATABASE_URL,
+      WEB_URL: 'http://localhost:5173',
+      LOG_LEVEL: 'info',
     });
   });
 
