@@ -1,8 +1,9 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { cx } from '../../lib/cx';
 
+/** Aparência dos controles. A largura fica por conta de quem usa. */
 export const controlClasses =
-  'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base aria-invalid:border-red-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900';
+  'min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-base aria-invalid:border-red-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900';
 
 interface FieldProps {
   label: string;
@@ -64,7 +65,7 @@ export function TextField({
 
   return (
     <Field {...field}>
-      <input className={cx(controlClasses, className)} {...control} {...props} />
+      <input className={cx(controlClasses, 'w-full', className)} {...control} {...props} />
     </Field>
   );
 }
@@ -82,7 +83,7 @@ export function SelectField({
 
   return (
     <Field {...field}>
-      <select className={cx(controlClasses, className)} {...control} {...props}>
+      <select className={cx(controlClasses, 'w-full', className)} {...control} {...props}>
         {children}
       </select>
     </Field>

@@ -25,7 +25,7 @@ function NewInvite({ invite, groupName }: { invite: CreatedInvite; groupName: st
         aria-label="Link de convite"
         value={invite.url}
         onFocus={(event) => event.target.select()}
-        className={controlClasses}
+        className={`${controlClasses} w-full`}
       />
       <div className="flex flex-wrap gap-2">
         <CopyButton text={invite.url} label="Copiar link" size="sm" />

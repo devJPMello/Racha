@@ -106,7 +106,7 @@ export function SplitEditor({ form, people }: SplitEditorProps) {
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  className="size-5 accent-brand-600"
+                  className="size-5 shrink-0 accent-brand-600"
                   {...form.register(`participants.${person.id}.selected`)}
                 />
                 <span className="min-w-0">

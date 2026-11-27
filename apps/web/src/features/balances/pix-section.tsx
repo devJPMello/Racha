@@ -41,12 +41,12 @@ function Charge({ charge }: { charge: PixCharge }) {
         aria-label="Pix copia e cola"
         value={payload}
         onFocus={(event) => event.target.select()}
-        className={cx(controlClasses, 'resize-none py-2 font-mono text-xs break-all')}
+        className={cx(controlClasses, 'w-full resize-none py-2 font-mono text-xs break-all')}
       />
       <CopyButton text={payload} label="Copiar código Pix" variant="secondary" className="w-full" />
       <p className="text-sm text-slate-600 dark:text-slate-400">
-        Pague no app do seu banco, conferindo o nome antes de confirmar. O Racha não recebe aviso do
-        banco: depois de pagar, registre abaixo.
+        Quem paga usa o código no app do banco e confere o nome antes de confirmar. O Racha não
+        recebe aviso do banco: depois do pagamento, registre abaixo.
       </p>
     </div>
   );
