@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { authSessionSchema, splitTypeSchema } from '@racha/shared';
+import { BalancesService } from '../src/balances/balances.service';
 import { DEMO_EMAILS, DEMO_PASSWORD, seedDemoData } from '../src/database/demo-data';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { api } from './utils/api';
@@ -32,6 +33,17 @@ describe('seed de demonstração', () => {
     for (const expense of expenses) {
       const total = expense.shares.reduce((sum, share) => sum + share.amountCents, 0);
       expect([expense.description, total]).toEqual([expense.description, expense.amountCents]);
+    }
+  });
+
+  it('deixa quitações no histórico e dívidas ainda em aberto', async () => {
+    await expect(prisma.settlement.count()).resolves.toBe(2);
+
+    const balances = app.get(BalancesService, { strict: false });
+    for (const group of await prisma.group.findMany()) {
+      const { members, transfers } = await balances.get(group.id);
+      expect(members.reduce((sum, m) => sum + m.balanceCents, 0)).toBe(0);
+      expect(transfers.length).toBeGreaterThan(0);
     }
   });
 

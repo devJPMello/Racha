@@ -6,11 +6,13 @@ import {
   type Split,
 } from '@racha/shared';
 import { AuthService } from '../auth/auth.service';
+import { BalancesService } from '../balances/balances.service';
 import { ExpensesService } from '../expenses/expenses.service';
 import type { GroupMember } from '../generated/prisma/client';
 import { GroupsService } from '../groups/groups.service';
 import { InvitesService } from '../groups/invites/invites.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { SettlementsService } from '../settlements/settlements.service';
 import { UsersService } from '../users/users.service';
 
 /** Senha de todas as contas de demonstração. Só existe em bancos de desenvolvimento. */
@@ -46,6 +48,8 @@ interface DemoGroup {
   /** O primeiro cria o grupo; os demais entram por convite, nesta ordem. */
   members: [Person, ...Person[]];
   expenses: DemoExpense[];
+  /** Quitação da primeira transferência sugerida, para o histórico não começar vazio. */
+  payment: { portion: 'half' | 'full'; note: string };
 }
 
 const GROUPS: DemoGroup[] = [
@@ -53,6 +57,7 @@ const GROUPS: DemoGroup[] = [
     name: 'Viagem Jalapão',
     description: 'Quatro dias de estrada, dunas e fervedouros',
     members: ['ana', 'bruno', 'carla', 'diego'],
+    payment: { portion: 'half', note: 'Primeira parte' },
     expenses: [
       {
         description: 'Aluguel da caminhonete 4x4',
@@ -113,6 +118,7 @@ const GROUPS: DemoGroup[] = [
     name: 'Apê',
     description: 'Contas fixas e compras da casa',
     members: ['bruno', 'ana', 'carla'],
+    payment: { portion: 'full', note: 'Pix do mês' },
     expenses: [
       {
         description: 'Aluguel',
@@ -176,6 +182,8 @@ export async function seedDemoData(app: INestApplicationContext): Promise<boolea
   const groups = app.get(GroupsService, { strict: false });
   const invites = app.get(InvitesService, { strict: false });
   const expenses = app.get(ExpensesService, { strict: false });
+  const balances = app.get(BalancesService, { strict: false });
+  const settlements = app.get(SettlementsService, { strict: false });
 
   const userIds = new Map<Person, string>();
   for (const [key, { name, pix }] of Object.entries(PEOPLE)) {
@@ -187,7 +195,7 @@ export async function seedDemoData(app: INestApplicationContext): Promise<boolea
     }
   }
 
-  for (const { name, description, members, expenses: list } of GROUPS) {
+  for (const { name, description, members, expenses: list, payment } of GROUPS) {
     const [owner, ...guests] = members;
     const group = await groups.create(userIds.get(owner)!, { name, description });
     const admin = await prisma.groupMember.findUniqueOrThrow({ where: { id: group.myMemberId } });
@@ -214,6 +222,14 @@ export async function seedDemoData(app: INestApplicationContext): Promise<boolea
         },
       });
       await expenses.create(memberships.get(paidBy)!, input);
+    }
+
+    const [suggested] = (await balances.get(group.id)).transfers;
+    if (suggested) {
+      const debtor = [...memberships.values()].find((m) => m.id === suggested.fromMemberId)!;
+      const amountCents =
+        payment.portion === 'half' ? Math.ceil(suggested.amountCents / 2) : suggested.amountCents;
+      await settlements.create(debtor, { ...suggested, amountCents, note: payment.note });
     }
   }
 
