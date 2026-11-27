@@ -13,6 +13,30 @@
   --color-brand-950: var(--color-emerald-950);
 }
 
+/*
+ * Cores dos gráficos. As séries foram validadas para daltonismo e contraste sobre o fundo dos
+ * cartões em cada tema.
+ */
+:root {
+  --chart-series-1: #2a78d6;
+  --chart-series-2: #eb6834;
+  --chart-text: var(--color-slate-600);
+  --chart-axis: var(--color-slate-300);
+  --chart-grid: var(--color-slate-200);
+  --chart-hover: var(--color-slate-100);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart-series-1: #3987e5;
+    --chart-series-2: #d95926;
+    --chart-text: var(--color-slate-400);
+    --chart-axis: var(--color-slate-700);
+    --chart-grid: var(--color-slate-800);
+    --chart-hover: var(--color-slate-800);
+  }
+}
+
 @layer base {
   body {
     @apply min-h-dvh bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;

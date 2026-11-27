@@ -33,6 +33,7 @@ function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
 const TABS = [
   { to: '', label: 'Despesas' },
   { to: 'saldos', label: 'Saldos' },
+  { to: 'resumo', label: 'Resumo' },
   { to: 'atividade', label: 'Atividade' },
   { to: 'membros', label: 'Membros' },
 ];

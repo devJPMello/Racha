@@ -7,11 +7,21 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Bibliotecas em arquivos próprios: continuam em cache quando só o app muda.
+        // Bibliotecas em arquivos próprios: continuam em cache quando só o app muda. Só entram
+        // aqui as usadas na abertura; as dos gráficos ficam no pedaço do resumo, baixado sob
+        // demanda. Por isso os nomes são exatos (`react-redux`, por exemplo, não é o React).
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules[\\/](.pnpm[\\/])?(react|scheduler)/, priority: 2 },
-            { name: 'vendor', test: /node_modules/, priority: 1 },
+            {
+              name: 'react',
+              test: /\.pnpm[\\/](react|react-dom|react-router|scheduler)@/,
+              priority: 2,
+            },
+            {
+              name: 'vendor',
+              test: /\.pnpm[\\/](zod|@tanstack\+[\w-]+|react-hook-form|@hookform\+resolvers|qrcode\.react)@/,
+              priority: 1,
+            },
           ],
         },
       },

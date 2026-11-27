@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
+import { PageSpinner } from '../components/ui/spinner';
 import { ActivityPage } from '../features/activity/activity-page';
 import { GuestOnly, RequireAuth } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/login-page';
@@ -12,6 +14,13 @@ import { InvitePage } from '../features/members/invite-page';
 import { MembersPage } from '../features/members/members-page';
 import { ProfilePage } from '../features/profile/profile-page';
 import { AppLayout } from './app-layout';
+
+// A biblioteca de gráficos é grande: só é baixada por quem abre o resumo.
+const SpendingPage = lazy(() =>
+  import('../features/spending/spending-page').then((module) => ({
+    default: module.SpendingPage,
+  })),
+);
 
 export const routes: RouteObject[] = [
   {
@@ -35,6 +44,14 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <ExpensesPage /> },
               { path: 'saldos', element: <BalancesPage /> },
+              {
+                path: 'resumo',
+                element: (
+                  <Suspense fallback={<PageSpinner />}>
+                    <SpendingPage />
+                  </Suspense>
+                ),
+              },
               { path: 'atividade', element: <ActivityPage /> },
               { path: 'membros', element: <MembersPage /> },
               { path: 'despesas/nova', element: <ExpensePage /> },

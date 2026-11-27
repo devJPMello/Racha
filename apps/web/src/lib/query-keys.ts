@@ -14,6 +14,7 @@ export const queryKeys = {
   // Fora de `groups`: registrar o pagamento não deve buscar de novo o código já pago.
   pix: (groupId: string, query: object) => ['pix', groupId, query] as const,
   activity: (groupId: string) => ['groups', groupId, 'activity'] as const,
+  spending: (groupId: string, query: object) => ['groups', groupId, 'spending', query] as const,
   invites: (groupId: string) => ['groups', groupId, 'invites'] as const,
   invitePreview: (token: string) => ['invites', token] as const,
 };

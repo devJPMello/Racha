@@ -14,6 +14,16 @@ Object.assign(HTMLDialogElement.prototype, {
   },
 });
 
+// O jsdom também não mede elementos; os gráficos usam o tamanho inicial.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
+// Nem rola a página.
+window.scrollTo = () => {};
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {
