@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Código gerado pelo Prisma
+apps/api/src/generated/
+
+# Editores e sistema operacional
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Ferramentas locais
+.claude/settings.local.json

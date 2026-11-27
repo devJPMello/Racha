@@ -1,0 +1,38 @@
+{
+  "name": "racha",
+  "private": true,
+  "description": "Divida contas em grupo e quite com Pix",
+  "packageManager": "pnpm@11.5.2",
+  "engines": {
+    "node": ">=24.9.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "postinstall": "pnpm run codegen",
+    "codegen": "pnpm --filter @racha/shared build && pnpm --filter @racha/api prisma:generate",
+    "dev:api": "pnpm run codegen && pnpm --filter @racha/api start:dev",
+    "build": "pnpm run codegen && pnpm -r build",
+    "lint": "pnpm run codegen && eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm run codegen && pnpm -r typecheck",
+    "test": "pnpm run codegen && pnpm -r test",
+    "test:e2e": "pnpm run codegen && pnpm --filter @racha/api test:e2e",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @racha/api prisma:migrate"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+# O pnpm bloqueia scripts de instalação por padrão; liberamos só o que precisa compilar.
+allowBuilds:
+  # Dependência opcional do Jest; já vem com binários prontos.
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  prisma: true
