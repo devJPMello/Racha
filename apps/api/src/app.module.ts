@@ -12,6 +12,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { GroupsModule } from './groups/groups.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SettlementsModule } from './settlements/settlements.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module';
     GroupsModule,
     ExpensesModule,
     BalancesModule,
+    SettlementsModule,
     HealthModule,
   ],
   providers: [

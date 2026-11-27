@@ -8,3 +8,10 @@ export const centsSchema = z
   .int('O valor deve ser um número inteiro de centavos')
   .positive('O valor deve ser maior que zero')
   .max(MAX_AMOUNT_CENTS, 'O valor máximo é R$ 1.000.000,00');
+
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Formata centavos para exibição: `1999` vira `R$ 19,99`. Só para telas e mensagens. */
+export function formatCents(cents: number): string {
+  return brl.format(cents / 100);
+}
