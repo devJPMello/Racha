@@ -10,6 +10,7 @@ export * from './groups.js';
 export * from './invites.js';
 export * from './money.js';
 export * from './pagination.js';
+export * from './pix-charge.js';
 export * from './pix-key.js';
 export * from './settlements.js';
 export * from './split.js';
