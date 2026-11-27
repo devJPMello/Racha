@@ -33,6 +33,7 @@ function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
 const TABS = [
   { to: '', label: 'Despesas' },
   { to: 'saldos', label: 'Saldos' },
+  { to: 'membros', label: 'Membros' },
 ];
 
 function Tabs() {
@@ -69,19 +70,20 @@ export function GroupLayout() {
   const query = useGroupQuery(groupId);
   const [editing, setEditing] = useState(false);
 
+  // Perdeu o acesso: o que estiver em cache não deve continuar na tela.
+  if (query.error instanceof RequestError && query.error.status === 404) {
+    return (
+      <Alert tone="info">
+        <p>Grupo não encontrado, ou você não faz mais parte dele.</p>
+        <Link to="/" className="font-medium underline">
+          Ver meus grupos
+        </Link>
+      </Alert>
+    );
+  }
   if (query.isPending) return <PageSpinner />;
-
-  if (query.isError) {
-    if (query.error instanceof RequestError && query.error.status === 404) {
-      return (
-        <Alert tone="info">
-          <p>Grupo não encontrado, ou você não faz mais parte dele.</p>
-          <Link to="/" className="font-medium underline">
-            Ver meus grupos
-          </Link>
-        </Alert>
-      );
-    }
+  // Uma falha ao atualizar não derruba a tela que já carregou.
+  if (!query.data) {
     return <LoadError error={query.error} onRetry={() => void query.refetch()} />;
   }
 

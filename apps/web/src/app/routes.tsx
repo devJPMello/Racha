@@ -7,6 +7,8 @@ import { ExpensePage } from '../features/expenses/expense-page';
 import { ExpensesPage } from '../features/expenses/expenses-page';
 import { GroupLayout } from '../features/groups/group-layout';
 import { GroupsPage } from '../features/groups/groups-page';
+import { InvitePage } from '../features/members/invite-page';
+import { MembersPage } from '../features/members/members-page';
 import { AppLayout } from './app-layout';
 
 export const routes: RouteObject[] = [
@@ -30,6 +32,7 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <ExpensesPage /> },
               { path: 'saldos', element: <BalancesPage /> },
+              { path: 'membros', element: <MembersPage /> },
               { path: 'despesas/nova', element: <ExpensePage /> },
               { path: 'despesas/:expenseId', element: <ExpensePage /> },
             ],
@@ -38,5 +41,7 @@ export const routes: RouteObject[] = [
       },
     ],
   },
+  // Fora dos guards: o convite é visto com ou sem login.
+  { path: '/invite/:token', element: <InvitePage /> },
   { path: '*', element: <Navigate to="/" replace /> },
 ];
