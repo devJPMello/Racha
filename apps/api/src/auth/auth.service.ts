@@ -6,6 +6,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { toUser, type UserRecord } from '../users/user.mapper';
 import { AccessTokenService } from './access-token.service';
 import { PasswordService } from './password.service';
+import { RefreshTokenService } from './refresh-token.service';
+
+/** Sessão completa. O controller decide se o refresh token vai no corpo ou em um cookie. */
+export type IssuedSession = AuthSession & { refreshToken: string };
 
 @Injectable()
 export class AuthService {
@@ -13,9 +17,10 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly passwords: PasswordService,
     private readonly accessTokens: AccessTokenService,
+    private readonly refreshTokens: RefreshTokenService,
   ) {}
 
-  async register({ name, email, password }: RegisterInput): Promise<AuthSession> {
+  async register({ name, email, password }: RegisterInput): Promise<IssuedSession> {
     const passwordHash = await this.passwords.hash(password);
 
     try {
@@ -30,7 +35,7 @@ export class AuthService {
     }
   }
 
-  async login({ email, password }: LoginInput): Promise<AuthSession> {
+  async login({ email, password }: LoginInput): Promise<IssuedSession> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     const valid = await this.passwords.verify(user?.passwordHash, password);
 
@@ -45,7 +50,25 @@ export class AuthService {
     return this.startSession(user);
   }
 
-  private async startSession(user: UserRecord): Promise<AuthSession> {
-    return { accessToken: await this.accessTokens.sign(user.id), user: toUser(user) };
+  async refresh(token: string): Promise<IssuedSession> {
+    const rotated = await this.refreshTokens.rotate(token);
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: rotated.userId } });
+    return this.session(user, rotated.token);
+  }
+
+  logout(token: string): Promise<void> {
+    return this.refreshTokens.revoke(token);
+  }
+
+  private async startSession(user: UserRecord): Promise<IssuedSession> {
+    return this.session(user, await this.refreshTokens.issue(user.id));
+  }
+
+  private async session(user: UserRecord, refreshToken: string): Promise<IssuedSession> {
+    return {
+      accessToken: await this.accessTokens.sign(user.id),
+      refreshToken,
+      user: toUser(user),
+    };
   }
 }

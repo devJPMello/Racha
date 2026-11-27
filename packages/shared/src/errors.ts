@@ -14,6 +14,9 @@ export const errorCodeSchema = z.enum([
   'DATABASE_UNAVAILABLE',
   'EMAIL_IN_USE',
   'INVALID_CREDENTIALS',
+  'INVALID_REFRESH_TOKEN',
+  'REFRESH_TOKEN_ALREADY_USED',
+  'REFRESH_TOKEN_REUSED',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

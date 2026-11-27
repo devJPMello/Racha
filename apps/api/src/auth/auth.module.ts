@@ -9,6 +9,8 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { PasswordService } from './password.service';
+import { RefreshCookie } from './refresh-cookie';
+import { RefreshTokenService } from './refresh-token.service';
 
 @Module({
   imports: [
@@ -29,6 +31,8 @@ import { PasswordService } from './password.service';
     AuthService,
     PasswordService,
     AccessTokenService,
+    RefreshTokenService,
+    RefreshCookie,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],
 })

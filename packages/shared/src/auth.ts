@@ -28,8 +28,22 @@ export const loginSchema = z.strictObject({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/**
+ * Cabeçalho com que a web pede o refresh token em um cookie `httpOnly`.
+ * Sem ele, o token vai e volta no corpo (mobile).
+ */
+export const AUTH_TRANSPORT_HEADER = 'x-auth-transport';
+
+/** Corpo de `refresh` e `logout`. Vazio quando o token está no cookie. */
+export const refreshSchema = z
+  .strictObject({ refreshToken: z.string().min(1).max(200).optional() })
+  .optional();
+export type RefreshInput = z.infer<typeof refreshSchema>;
+
 export const authSessionSchema = z.strictObject({
   accessToken: z.string(),
+  /** Ausente quando entregue em cookie. */
+  refreshToken: z.string().optional(),
   user: userSchema,
 });
 export type AuthSession = z.infer<typeof authSessionSchema>;
