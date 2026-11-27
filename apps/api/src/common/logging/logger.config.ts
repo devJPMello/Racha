@@ -9,6 +9,28 @@ export function redactUrl(url: string): string {
   return url.replace(/^(\/api\/invites\/)[^/?]+/, '$1[redacted]');
 }
 
+interface SerializedRequest {
+  id: unknown;
+  method: string;
+  url: string;
+  remoteAddress?: string;
+  headers: Record<string, unknown>;
+}
+
+/**
+ * Escolhe o que entra no log, em vez de ocultar campo a campo: cabeçalhos carregam credenciais
+ * (`Authorization`, `Cookie`) e até o link de convite (`Referer`).
+ */
+export function serializeRequest({ id, method, url, remoteAddress, headers }: SerializedRequest) {
+  return {
+    id,
+    method,
+    url: redactUrl(url),
+    remoteAddress,
+    userAgent: headers['user-agent'],
+  };
+}
+
 export function loggerParams(options: Pick<Env, 'NODE_ENV' | 'LOG_LEVEL'>): Params {
   return {
     pinoHttp: {
@@ -23,18 +45,9 @@ export function loggerParams(options: Pick<Env, 'NODE_ENV' | 'LOG_LEVEL'>): Para
         response.setHeader('x-request-id', id);
         return id;
       },
-      redact: {
-        paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
-        censor: '[redacted]',
-      },
       serializers: {
-        req: (request: { url: string }) => ({
-          ...request,
-          url: redactUrl(request.url),
-          // Repetem o que está na URL, sem a ocultação acima.
-          params: undefined,
-          query: undefined,
-        }),
+        req: serializeRequest,
+        res: ({ statusCode }: { statusCode: number }) => ({ statusCode }),
       },
       autoLogging: { ignore: (request) => request.url === '/health' },
       // Saída legível no terminal durante o desenvolvimento; JSON nos demais ambientes.

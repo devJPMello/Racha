@@ -1,4 +1,4 @@
-import { redactUrl } from './logger.config';
+import { redactUrl, serializeRequest } from './logger.config';
 
 describe('redactUrl', () => {
   it.each([
@@ -11,5 +11,25 @@ describe('redactUrl', () => {
 
   it.each(['/api/groups/1/invites/2', '/api/groups', '/health'])('mantém %s', (url) => {
     expect(redactUrl(url)).toBe(url);
+  });
+});
+
+describe('serializeRequest', () => {
+  it('não leva para o log cabeçalhos com segredos', () => {
+    const logged = serializeRequest({
+      id: '1',
+      method: 'POST',
+      url: '/api/invites/token-secreto/accept',
+      remoteAddress: '::1',
+      headers: {
+        'user-agent': 'teste',
+        authorization: 'Bearer token-secreto',
+        cookie: 'racha_refresh=token-secreto',
+        referer: 'http://localhost:5173/invite/token-secreto',
+      },
+    });
+
+    expect(JSON.stringify(logged)).not.toContain('token-secreto');
+    expect(logged).toMatchObject({ method: 'POST', userAgent: 'teste' });
   });
 });
