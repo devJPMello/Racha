@@ -26,6 +26,9 @@ export const errorCodeSchema = z.enum([
   'VERSION_CONFLICT',
   'SETTLEMENT_NOT_FOUND',
   'SETTLEMENT_EXCEEDS_BALANCE',
+  'MEMBER_NOT_FOUND',
+  'MEMBER_HAS_BALANCE',
+  'LAST_ADMIN',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

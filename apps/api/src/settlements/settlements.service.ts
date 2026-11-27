@@ -5,7 +5,7 @@ import { ActivityService } from '../activity/activity.service';
 import { AppException } from '../common/errors/app.exception';
 import { invalidCursor, toPage } from '../common/pagination';
 import type { GroupMember } from '../generated/prisma/client';
-import { lockGroup } from '../groups/lock-group';
+import { lockGroupAsMember } from '../groups/lock-group';
 import { PrismaService } from '../prisma/prisma.service';
 import { toSettlement } from './settlement.mapper';
 import { canActOnTransfer } from './transfer-rules';
@@ -25,8 +25,8 @@ export class SettlementsService {
 
     const settlement = await this.prisma.$transaction(async (tx) => {
       // Com o grupo travado, dois registros simultâneos não quitam a mesma dívida duas vezes.
-      await lockGroup(tx, groupId);
-      const { from, to } = await this.transfers.assertAllowed(tx, member, input);
+      const me = await lockGroupAsMember(tx, member);
+      const { from, to } = await this.transfers.assertAllowed(tx, me, input);
 
       const created = await tx.settlement.create({
         data: { ...input, groupId, createdById: member.id },
@@ -74,7 +74,7 @@ export class SettlementsService {
     const { groupId } = member;
 
     await this.prisma.$transaction(async (tx) => {
-      await lockGroup(tx, groupId);
+      const me = await lockGroupAsMember(tx, member);
 
       const nameOf = { select: { user: { select: { name: true } } } };
       const settlement = await tx.settlement.findFirst({
@@ -88,7 +88,7 @@ export class SettlementsService {
           'Quitação não encontrada',
         );
       }
-      if (!canActOnTransfer(member, settlement)) {
+      if (!canActOnTransfer(me, settlement)) {
         throw new AppException(
           HttpStatus.FORBIDDEN,
           'FORBIDDEN',

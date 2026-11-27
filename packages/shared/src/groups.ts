@@ -37,6 +37,9 @@ export const groupMemberSchema = z.strictObject({
 });
 export type GroupMember = z.infer<typeof groupMemberSchema>;
 
+export const changeRoleSchema = z.strictObject({ role: groupRoleSchema });
+export type ChangeRoleInput = z.output<typeof changeRoleSchema>;
+
 const groupFields = {
   id: z.uuid(),
   name: z.string(),

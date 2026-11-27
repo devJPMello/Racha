@@ -6,6 +6,7 @@ import {
   inviteListSchema,
   invitePreviewSchema,
 } from '@racha/shared';
+import { lockGroup } from '../src/groups/lock-group';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { api, registerUser, type TestUser } from './utils/api';
 import { resetDatabase } from './utils/database';
@@ -123,6 +124,21 @@ describe('convites', () => {
       await expect(
         prisma.groupMember.findUniqueOrThrow({ where: { id: first.memberId } }),
       ).resolves.toMatchObject({ role: 'MEMBER', leftAt: null });
+    });
+
+    it('recusa um convite revogado enquanto a entrada esperava o grupo', async () => {
+      const { token } = await invite();
+      let pending: Promise<{ status: number }> | undefined;
+
+      await prisma.$transaction(async (tx) => {
+        await lockGroup(tx, group.id);
+        // A requisição começa agora e fica parada na trava.
+        pending = Promise.resolve(bia.api.post(`/api/invites/${token}/accept`));
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await tx.groupInvite.updateMany({ data: { revokedAt: new Date() } });
+      });
+
+      await expect(pending).resolves.toMatchObject({ status: 404 });
     });
 
     it('suporta cliques simultâneos sem duplicar a participação', async () => {

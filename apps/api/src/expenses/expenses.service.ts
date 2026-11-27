@@ -11,7 +11,7 @@ import { AppException } from '../common/errors/app.exception';
 import { toPage } from '../common/pagination';
 import type { GroupMember, Prisma } from '../generated/prisma/client';
 import { memberOrder } from '../groups/group.mapper';
-import { lockGroup } from '../groups/lock-group';
+import { lockGroupAsMember } from '../groups/lock-group';
 import { PrismaService } from '../prisma/prisma.service';
 import { decodeExpenseCursor, encodeExpenseCursor } from './expense-cursor';
 import { buildShares } from './expense-shares';
@@ -40,7 +40,7 @@ export class ExpensesService {
     const { groupId } = member;
 
     const expense = await this.prisma.$transaction(async (tx) => {
-      await lockGroup(tx, groupId);
+      await lockGroupAsMember(tx, member);
       const { shares, ...fields } = await this.prepare(tx, groupId, input);
 
       const created = await tx.expense.create({
@@ -85,8 +85,8 @@ export class ExpensesService {
     const { groupId } = member;
 
     const expense = await this.prisma.$transaction(async (tx) => {
-      await lockGroup(tx, groupId);
-      const current = await this.findModifiable(tx, member, expenseId);
+      const me = await lockGroupAsMember(tx, member);
+      const current = await this.findModifiable(tx, me, expenseId);
       // Com o grupo travado, a versão não muda entre esta checagem e a gravação.
       if (current.version !== version) {
         throw new AppException(
@@ -125,8 +125,8 @@ export class ExpensesService {
     const { groupId } = member;
 
     await this.prisma.$transaction(async (tx) => {
-      await lockGroup(tx, groupId);
-      const { description, amountCents } = await this.findModifiable(tx, member, expenseId);
+      const me = await lockGroupAsMember(tx, member);
+      const { description, amountCents } = await this.findModifiable(tx, me, expenseId);
 
       await tx.expense.update({ where: { id: expenseId }, data: { deletedAt: new Date() } });
       await this.activity.record(tx, {

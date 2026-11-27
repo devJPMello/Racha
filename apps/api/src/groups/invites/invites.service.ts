@@ -13,7 +13,7 @@ import { generateToken, hashToken } from '../../common/opaque-token';
 import type { Env } from '../../config/env';
 import type { GroupMember, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { lockGroup } from '../lock-group';
+import { lockGroup, lockGroupAsMember } from '../lock-group';
 
 const INVITE_TTL_MS = INVITE_TTL_DAYS * 24 * 60 * 60 * 1000;
 
@@ -44,13 +44,17 @@ export class InvitesService {
 
   async create(member: GroupMember): Promise<CreatedInvite> {
     const token = generateToken();
-    const invite = await this.prisma.groupInvite.create({
-      data: {
-        groupId: member.groupId,
-        createdById: member.id,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + INVITE_TTL_MS),
-      },
+    const invite = await this.prisma.$transaction(async (tx) => {
+      // Impede que alguém crie um convite enquanto está sendo removido.
+      const current = await lockGroupAsMember(tx, member);
+      return tx.groupInvite.create({
+        data: {
+          groupId: current.groupId,
+          createdById: current.id,
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + INVITE_TTL_MS),
+        },
+      });
     });
 
     return {
@@ -132,6 +136,10 @@ export class InvitesService {
 
     return this.prisma.$transaction(async (tx) => {
       await lockGroup(tx, groupId);
+      // Conferido de novo: o convite pode ter sido revogado enquanto esperávamos o grupo.
+      if (!(await tx.groupInvite.findFirst({ where, select: { id: true } }))) {
+        throw inviteNotFound();
+      }
 
       const existing = await tx.groupMember.findUnique({
         where: { groupId_userId: { groupId, userId } },
