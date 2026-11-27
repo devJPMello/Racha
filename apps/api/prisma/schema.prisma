@@ -1,0 +1,246 @@
+// Convenções:
+// - dinheiro sempre em centavos (Int), nunca float;
+// - saldos não são armazenados: são calculados das despesas e quitações não excluídas;
+// - tudo que acontece dentro de um grupo referencia GroupMember com a chave composta
+//   (id, groupId), então o banco impede referências a membros de outro grupo;
+// - ids são UUID v7, ordenáveis por tempo (servem de cursor na paginação);
+// - referências a membros usam NoAction: apagar um membro com histórico falha, mas apagar
+//   o grupo inteiro funciona (a checagem acontece só no fim do comando);
+// - regras CHECK ficam na migration, pois o Prisma não as declara no schema.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  // Imports sem extensão: o Jest resolve os arquivos .ts gerados sem mapeamentos extras.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GroupRole {
+  ADMIN
+  MEMBER
+}
+
+enum PixKeyType {
+  CPF
+  CNPJ
+  EMAIL
+  PHONE
+  RANDOM
+}
+
+enum SplitType {
+  EQUAL
+  EXACT
+  PERCENTAGE
+  SHARES
+}
+
+enum ExpenseCategory {
+  FOOD
+  GROCERIES
+  HOUSING
+  UTILITIES
+  TRANSPORT
+  ACCOMMODATION
+  LEISURE
+  HEALTH
+  SHOPPING
+  OTHER
+}
+
+enum ActivityType {
+  GROUP_CREATED
+  GROUP_UPDATED
+  MEMBER_JOINED
+  MEMBER_LEFT
+  MEMBER_REMOVED
+  MEMBER_ROLE_CHANGED
+  EXPENSE_CREATED
+  EXPENSE_UPDATED
+  EXPENSE_DELETED
+  SETTLEMENT_CREATED
+  SETTLEMENT_DELETED
+}
+
+model User {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  name         String      @db.VarChar(80)
+  /// Sempre gravado em minúsculas.
+  email        String      @unique @db.VarChar(254)
+  passwordHash String
+  /// Opcional. Sem chave Pix, a quitação é registrada apenas manualmente.
+  pixKey       String?     @db.VarChar(77)
+  /// Necessário para normalizar a chave: 11 dígitos podem ser CPF ou telefone.
+  pixKeyType   PixKeyType?
+  /// Cidade do recebedor, exigida pelo BR Code.
+  pixCity      String?     @db.VarChar(15)
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
+
+  refreshTokens RefreshToken[]
+  memberships   GroupMember[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  /// Agrupa as rotações de um mesmo login; reuso de um token revoga a família inteira.
+  familyId  String    @db.Uuid
+  /// SHA-256 do token. O valor original nunca é gravado.
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Group {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String   @db.VarChar(80)
+  description String?  @db.VarChar(280)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  members     GroupMember[]
+  invites     GroupInvite[]
+  expenses    Expense[]
+  shares      ExpenseShare[]
+  settlements Settlement[]
+  activities  Activity[]
+}
+
+model GroupMember {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  groupId  String    @db.Uuid
+  userId   String    @db.Uuid
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now()) @db.Timestamptz(3)
+  /// Saída lógica: o histórico é preservado e o retorno reativa a mesma linha.
+  leftAt   DateTime? @db.Timestamptz(3)
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  invitesCreated      GroupInvite[]
+  expensesPaid        Expense[]      @relation("ExpensePayer")
+  expensesCreated     Expense[]      @relation("ExpenseCreator")
+  shares              ExpenseShare[]
+  settlementsSent     Settlement[]   @relation("SettlementFrom")
+  settlementsReceived Settlement[]   @relation("SettlementTo")
+  settlementsCreated  Settlement[]   @relation("SettlementCreator")
+  activities          Activity[]
+
+  @@unique([groupId, userId])
+  @@unique([id, groupId])
+  @@index([userId])
+}
+
+model GroupInvite {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  groupId     String    @db.Uuid
+  createdById String    @db.Uuid
+  /// SHA-256 do token que vai no link.
+  tokenHash   String    @unique @db.Char(64)
+  expiresAt   DateTime  @db.Timestamptz(3)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  group     Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy GroupMember @relation(fields: [createdById, groupId], references: [id, groupId], onDelete: NoAction)
+
+  @@index([groupId])
+}
+
+model Expense {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  groupId     String          @db.Uuid
+  description String          @db.VarChar(140)
+  amountCents Int
+  /// Dia da despesa, sem horário nem fuso.
+  date        DateTime        @db.Date
+  category    ExpenseCategory @default(OTHER)
+  splitType   SplitType
+  payerId     String          @db.Uuid
+  createdById String          @db.Uuid
+  /// Controle de concorrência otimista na edição.
+  version     Int             @default(1)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  /// Soft delete.
+  deletedAt   DateTime?       @db.Timestamptz(3)
+
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payer     GroupMember    @relation("ExpensePayer", fields: [payerId, groupId], references: [id, groupId], onDelete: NoAction)
+  createdBy GroupMember    @relation("ExpenseCreator", fields: [createdById, groupId], references: [id, groupId], onDelete: NoAction)
+  shares    ExpenseShare[]
+
+  @@unique([id, groupId])
+  @@index([groupId, date, id])
+  @@index([payerId])
+}
+
+model ExpenseShare {
+  expenseId   String @db.Uuid
+  memberId    String @db.Uuid
+  groupId     String @db.Uuid
+  /// Valor já calculado. A soma das partes é sempre igual ao total da despesa.
+  amountCents Int
+  /// PERCENTAGE: pontos-base (33,33% = 3333). SHARES: número de partes. EQUAL e EXACT: nulo.
+  inputValue  Int?
+
+  /// Cascata direta do grupo: sem ela, apagar o grupo checaria a referência ao membro
+  /// antes de a parte ser removida pela cascata da despesa.
+  group   Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  expense Expense     @relation(fields: [expenseId, groupId], references: [id, groupId], onDelete: Cascade)
+  member  GroupMember @relation(fields: [memberId, groupId], references: [id, groupId], onDelete: NoAction)
+
+  @@id([expenseId, memberId])
+  @@index([memberId])
+}
+
+model Settlement {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  groupId      String    @db.Uuid
+  fromMemberId String    @db.Uuid
+  toMemberId   String    @db.Uuid
+  createdById  String    @db.Uuid
+  amountCents  Int
+  note         String?   @db.VarChar(140)
+  paidAt       DateTime  @default(now()) @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  /// Soft delete: desfaz a quitação.
+  deletedAt    DateTime? @db.Timestamptz(3)
+
+  group     Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  from      GroupMember @relation("SettlementFrom", fields: [fromMemberId, groupId], references: [id, groupId], onDelete: NoAction)
+  to        GroupMember @relation("SettlementTo", fields: [toMemberId, groupId], references: [id, groupId], onDelete: NoAction)
+  createdBy GroupMember @relation("SettlementCreator", fields: [createdById, groupId], references: [id, groupId], onDelete: NoAction)
+
+  @@index([groupId, paidAt, id])
+}
+
+model Activity {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  groupId   String       @db.Uuid
+  actorId   String       @db.Uuid
+  type      ActivityType
+  /// Despesa, quitação ou membro afetado (sem FK: o feed é um registro histórico).
+  subjectId String?      @db.Uuid
+  /// Retrato no momento do evento (descrição, valor, nomes).
+  metadata  Json
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  group Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  actor GroupMember @relation(fields: [actorId, groupId], references: [id, groupId], onDelete: NoAction)
+
+  @@index([groupId, id])
+}

@@ -10,7 +10,7 @@
   "scripts": {
     "prepare": "husky",
     "postinstall": "pnpm run codegen",
-    "codegen": "pnpm --filter @racha/shared build",
+    "codegen": "pnpm --filter @racha/shared build && pnpm --filter @racha/api prisma:generate",
     "dev:api": "pnpm run codegen && pnpm --filter @racha/api start:dev",
     "build": "pnpm run codegen && pnpm -r build",
     "lint": "pnpm run codegen && eslint . --max-warnings 0",
