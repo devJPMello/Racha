@@ -24,7 +24,13 @@ export function AppLayout() {
             Racha
           </Link>
           <nav className="flex items-center gap-1" aria-label="Conta">
-            <span className="max-w-32 truncate text-sm sm:max-w-xs">{user?.name}</span>
+            <Link
+              to="/perfil"
+              title="Meu perfil"
+              className="max-w-32 truncate text-sm font-medium underline sm:max-w-xs"
+            >
+              {user?.name}
+            </Link>
             <Button variant="ghost" size="sm" onClick={signOut}>
               Sair da conta
             </Button>

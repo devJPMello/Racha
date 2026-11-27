@@ -1,0 +1,123 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { MAX_PIX_CITY_LENGTH, pixKeyTypeSchema, type PixKeyType, type User } from '@racha/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { Alert } from '../../components/ui/alert';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
+import { SelectField, TextField } from '../../components/ui/field';
+import { api } from '../../lib/api/client';
+import { session } from '../../lib/api/session';
+import { showRequestError } from '../../lib/form-errors';
+import { PIX_KEY_LABELS } from '../../lib/labels';
+import { queryKeys } from '../../lib/query-keys';
+import { useCurrentUser } from '../auth/use-session';
+import { profileFormSchema, toProfileUpdate, valuesFromUser } from './profile-form';
+
+const KEY_EXAMPLES: Record<PixKeyType, string> = {
+  CPF: '000.000.000-00',
+  CNPJ: '00.000.000/0000-00',
+  EMAIL: 'voce@exemplo.com',
+  PHONE: '(63) 99999-0000',
+  RANDOM: '00000000-0000-0000-0000-000000000000',
+};
+
+function ProfileForm({ user }: { user: User }) {
+  const queryClient = useQueryClient();
+  const [saved, setSaved] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: valuesFromUser(user),
+  });
+  const { errors, isSubmitting } = form.formState;
+  const type = useWatch({ control: form.control, name: 'pixType' });
+
+  const submit = form.handleSubmit(async (values) => {
+    setSaved(false);
+    try {
+      const updated = await api<User>('/users/me', {
+        method: 'PATCH',
+        body: toProfileUpdate(values),
+      });
+      session.setUser(updated);
+      // Mostra a chave como o Pix a registra.
+      form.reset(valuesFromUser(updated));
+      setSaved(true);
+      // Os grupos exibem o nome e se a pessoa tem chave.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.groups });
+    } catch (error) {
+      showRequestError(error, form.setError, {
+        name: 'name',
+        'pix.key': 'pixKey',
+        'pix.city': 'pixCity',
+      });
+    }
+  });
+
+  return (
+    <form onSubmit={(event) => void submit(event)} noValidate className="space-y-4">
+      <TextField
+        label="Nome"
+        autoComplete="name"
+        error={errors.name?.message}
+        {...form.register('name')}
+      />
+
+      <fieldset className="space-y-4">
+        <legend className="mb-1 text-lg font-semibold">Chave Pix</legend>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Opcional. Com ela, quem te deve recebe o QR Code pronto. Só quem divide um grupo com você
+          e vai te pagar consegue vê-la.
+        </p>
+        <SelectField label="Tipo de chave" {...form.register('pixType')}>
+          <option value="">Sem chave Pix</option>
+          {pixKeyTypeSchema.options.map((option) => (
+            <option key={option} value={option}>
+              {PIX_KEY_LABELS[option]}
+            </option>
+          ))}
+        </SelectField>
+        {type !== '' && (
+          <>
+            <TextField
+              label="Chave"
+              placeholder={KEY_EXAMPLES[type]}
+              autoComplete="off"
+              error={errors.pixKey?.message}
+              {...form.register('pixKey')}
+            />
+            <TextField
+              label="Cidade (opcional)"
+              hint="Vai dentro do código Pix."
+              maxLength={MAX_PIX_CITY_LENGTH}
+              error={errors.pixCity?.message}
+              {...form.register('pixCity')}
+            />
+          </>
+        )}
+      </fieldset>
+
+      {errors.root && <Alert>{errors.root.message}</Alert>}
+      {saved && !form.formState.isDirty && <Alert tone="success">Perfil salvo.</Alert>}
+      <Button type="submit" loading={isSubmitting} className="w-full">
+        Salvar
+      </Button>
+    </form>
+  );
+}
+
+export function ProfilePage() {
+  const user = useCurrentUser();
+  if (!user) return null;
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Meu perfil</h1>
+      <p className="text-slate-600 dark:text-slate-400">{user.email}</p>
+      <Card>
+        <ProfileForm user={user} />
+      </Card>
+    </>
+  );
+}

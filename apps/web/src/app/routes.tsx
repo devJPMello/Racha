@@ -9,6 +9,7 @@ import { GroupLayout } from '../features/groups/group-layout';
 import { GroupsPage } from '../features/groups/groups-page';
 import { InvitePage } from '../features/members/invite-page';
 import { MembersPage } from '../features/members/members-page';
+import { ProfilePage } from '../features/profile/profile-page';
 import { AppLayout } from './app-layout';
 
 export const routes: RouteObject[] = [
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: '/', element: <GroupsPage /> },
+          { path: '/perfil', element: <ProfilePage /> },
           {
             path: '/grupos/:groupId',
             element: <GroupLayout />,
