@@ -4,15 +4,19 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API está completa para contas, grupos, despesas, saldos,
-> quitações e Pix. As interfaces web e mobile vêm nas próximas fases.
+> Projeto em desenvolvimento. A API e a aplicação web já funcionam de ponta a ponta. Faltam o
+> feed com gráficos, o app mobile e o deploy.
+
+| Grupos                                          | Nova despesa                                        | Saldos                                             | Pix                                         |
+| ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| ![Lista de grupos](docs/screenshots/grupos.jpg) | ![Divisão por partes](docs/screenshots/despesa.jpg) | ![Quem deve pra quem](docs/screenshots/saldos.jpg) | ![QR Code do Pix](docs/screenshots/pix.jpg) |
 
 ## Roteiro
 
 - [x] **Fase 1:** monorepo, Docker Compose, Prisma e modelagem do banco
 - [x] **Fase 2:** autenticação, grupos, convites e despesas
 - [x] **Fase 3:** saldos, simplificação de dívidas e quitações
-- [ ] **Fase 4:** web com grupos, despesas, saldos e Pix
+- [x] **Fase 4:** web com grupos, despesas, saldos e Pix
 - [ ] **Fase 5:** feed de atividades e resumo de gastos
 - [ ] **Fase 6:** app mobile com notificações
 - [ ] **Fase 7:** deploy
@@ -23,11 +27,11 @@ Linhas tracejadas indicam o que ainda será construído.
 
 ```mermaid
 flowchart LR
-  web["apps/web<br/>React + Vite"] -.-> api
+  web["apps/web<br/>React + Vite"] --> api
   mobile["apps/mobile<br/>Expo"] -.-> api
   api["apps/api<br/>NestJS + Prisma"] --> db[("PostgreSQL")]
   shared["packages/shared<br/>schemas Zod e regras puras"] --> api
-  shared -.-> web
+  shared --> web
   shared -.-> mobile
 ```
 
@@ -159,6 +163,23 @@ força bruta independente em 1.500 casos aleatórios.
   a quitação é registrada no app.
 - Como o código revela a chave, só as pessoas envolvidas na transferência (ou um admin) o geram.
 
+## Aplicação web
+
+React 19, Vite, Tailwind, TanStack Query, React Hook Form e React Router, sem biblioteca de
+componentes. Pensada primeiro para o celular, com tema claro e escuro conforme o sistema.
+
+- **Sessão.** O access token fica só em memória e o refresh token em um cookie `httpOnly`.
+  A renovação acontece uma de cada vez, inclusive entre abas
+  ([`session.ts`](apps/web/src/lib/api/session.ts)).
+- **Mesmo endereço.** Em desenvolvimento, o Vite repassa `/api` para a API; o cookie funciona sem
+  CORS.
+- **Dinheiro nos formulários.** O que se digita vira centavos inteiros direto, e porcentagens
+  viram pontos-base, sem passar por `float` ([`decimal.ts`](apps/web/src/lib/decimal.ts)).
+- **Prévia da divisão** calculada pela mesma função que a API usa.
+- **Conflitos.** Se outra pessoa alterou a despesa, a tela avisa e recarrega a versão atual.
+- **Testes** com Testing Library e MSW: o app inteiro é renderizado e usado como no navegador, e
+  uma chamada sem resposta simulada faz o teste falhar.
+
 ## Segurança e consistência
 
 - Senhas com **argon2id**. Login responde igual para senha errada e e-mail inexistente.
@@ -197,9 +218,10 @@ Depois:
 pnpm db:up          # PostgreSQL em localhost:5442
 pnpm db:migrate
 pnpm db:seed        # opcional: dados de demonstração
-pnpm dev:api
+pnpm dev            # API e web juntas
 ```
 
+- Aplicação web: <http://localhost:5173>
 - Documentação interativa (Swagger): <http://localhost:3000/docs>
 - Saúde da API: <http://localhost:3000/health>
 
@@ -212,6 +234,8 @@ use `ana@racha.test` (admin da viagem), `bruno@racha.test`, `carla@racha.test` o
 
 | Comando          | O que faz                                  |
 | ---------------- | ------------------------------------------ |
+| `pnpm dev:api`   | Só a API                                   |
+| `pnpm dev:web`   | Só a web                                   |
 | `pnpm lint`      | ESLint com regras que usam os tipos        |
 | `pnpm format`    | Formata o código com Prettier              |
 | `pnpm typecheck` | Checagem de tipos em todos os pacotes      |
