@@ -17,6 +17,8 @@ export const errorCodeSchema = z.enum([
   'INVALID_REFRESH_TOKEN',
   'REFRESH_TOKEN_ALREADY_USED',
   'REFRESH_TOKEN_REUSED',
+  'INVALID_CURSOR',
+  'GROUP_NOT_FOUND',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
