@@ -52,6 +52,8 @@ const groupFields = {
 export const groupSummarySchema = z.strictObject({
   ...groupFields,
   memberCount: z.int(),
+  /** Saldo de quem fez a requisição. Positivo: tem a receber. Negativo: deve. */
+  myBalanceCents: z.int(),
 });
 export type GroupSummary = z.infer<typeof groupSummarySchema>;
 

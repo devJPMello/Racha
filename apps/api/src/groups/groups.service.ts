@@ -9,6 +9,7 @@ import type {
 } from '@racha/shared';
 import { z } from 'zod';
 import { ActivityService } from '../activity/activity.service';
+import { BalancesService } from '../balances/balances.service';
 import { invalidCursor, toPage } from '../common/pagination';
 import type { GroupMember } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -19,6 +20,7 @@ export class GroupsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
+    private readonly balances: BalancesService,
   ) {}
 
   /** Cria o grupo tendo o autor como admin. */
@@ -47,25 +49,38 @@ export class GroupsService {
       throw invalidCursor();
     }
 
-    const groups = await this.prisma.group.findMany({
-      where: {
-        id: cursor ? { lt: cursor } : undefined,
-        members: { some: { userId, leftAt: null } },
-      },
-      orderBy: { id: 'desc' },
-      take: limit + 1,
-      include: {
-        members: { where: { userId }, select: { role: true } },
-        _count: { select: { members: { where: { leftAt: null } } } },
-      },
-    });
+    return this.balances.snapshot(async (tx) => {
+      const groups = await tx.group.findMany({
+        where: {
+          id: cursor ? { lt: cursor } : undefined,
+          members: { some: { userId, leftAt: null } },
+        },
+        orderBy: { id: 'desc' },
+        take: limit + 1,
+        include: {
+          members: { where: { userId }, select: { id: true, role: true } },
+          _count: { select: { members: { where: { leftAt: null } } } },
+        },
+      });
+      const myBalances = await this.balances.balancesOf(
+        tx,
+        groups.map((group) => group.members[0]!.id),
+      );
 
-    return toPage(
-      groups,
-      limit,
-      (group) => toGroupSummary(group, group.members[0]!.role, group._count.members),
-      (group) => group.id,
-    );
+      return toPage(
+        groups,
+        limit,
+        (group) => {
+          const { id, role } = group.members[0]!;
+          return toGroupSummary(
+            group,
+            { role, myBalanceCents: myBalances.get(id)! },
+            group._count.members,
+          );
+        },
+        (group) => group.id,
+      );
+    });
   }
 
   async get(membership: GroupMember): Promise<Group> {

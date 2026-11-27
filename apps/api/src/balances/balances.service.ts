@@ -13,6 +13,29 @@ interface Sum {
 
 const toMap = (sums: Sum[]) => new Map(sums.map((s) => [s.memberId, s.amountCents ?? 0]));
 
+/** Os quatro totais de que um saldo é feito, por membro. */
+interface Totals {
+  paid: Map<string, number>;
+  share: Map<string, number>;
+  sent: Map<string, number>;
+  received: Map<string, number>;
+}
+
+function totalsOf(memberId: string, totals: Totals) {
+  const paidCents = totals.paid.get(memberId) ?? 0;
+  const shareCents = totals.share.get(memberId) ?? 0;
+  const sentCents = totals.sent.get(memberId) ?? 0;
+  const receivedCents = totals.received.get(memberId) ?? 0;
+
+  return {
+    paidCents,
+    shareCents,
+    sentCents,
+    receivedCents,
+    balanceCents: paidCents - shareCents + sentCents - receivedCents,
+  };
+}
+
 /**
  * Os saldos não são armazenados: são calculados a partir das despesas e quitações não excluídas,
  * que são a única fonte da verdade.
@@ -69,48 +92,60 @@ export class BalancesService {
       orderBy: memberOrder,
       include: { user: { select: { name: true } } },
     });
+    const totals = await this.totals(
+      tx,
+      members.map((member) => member.id),
+    );
+
+    return members.map((member) => ({
+      memberId: member.id,
+      name: member.user.name,
+      active: member.leftAt === null,
+      ...totalsOf(member.id, totals),
+    }));
+  }
+
+  /**
+   * Saldo de participações de grupos diferentes (as de um usuário, por exemplo), com o mesmo
+   * número de consultas para qualquer quantidade.
+   */
+  async balancesOf(
+    tx: Prisma.TransactionClient,
+    memberIds: string[],
+  ): Promise<Map<string, number>> {
+    const totals = await this.totals(tx, memberIds);
+    return new Map(memberIds.map((id) => [id, totalsOf(id, totals).balanceCents]));
+  }
+
+  /** Soma despesas e quitações não excluídas. Cada participação pertence a um único grupo. */
+  private async totals(tx: Prisma.TransactionClient, memberIds: string[]): Promise<Totals> {
+    const ids = { in: memberIds };
     const paid = await tx.expense.groupBy({
       by: ['payerId'],
-      where: { groupId, deletedAt: null },
+      where: { payerId: ids, deletedAt: null },
       _sum: { amountCents: true },
     });
     const shares = await tx.expenseShare.groupBy({
       by: ['memberId'],
-      where: { groupId, expense: { deletedAt: null } },
+      where: { memberId: ids, expense: { deletedAt: null } },
       _sum: { amountCents: true },
     });
     const sent = await tx.settlement.groupBy({
       by: ['fromMemberId'],
-      where: { groupId, deletedAt: null },
+      where: { fromMemberId: ids, deletedAt: null },
       _sum: { amountCents: true },
     });
     const received = await tx.settlement.groupBy({
       by: ['toMemberId'],
-      where: { groupId, deletedAt: null },
+      where: { toMemberId: ids, deletedAt: null },
       _sum: { amountCents: true },
     });
 
-    const paidBy = toMap(paid.map((r) => ({ memberId: r.payerId, ...r._sum })));
-    const shareOf = toMap(shares.map((r) => ({ memberId: r.memberId, ...r._sum })));
-    const sentBy = toMap(sent.map((r) => ({ memberId: r.fromMemberId, ...r._sum })));
-    const receivedBy = toMap(received.map((r) => ({ memberId: r.toMemberId, ...r._sum })));
-
-    return members.map((member) => {
-      const paidCents = paidBy.get(member.id) ?? 0;
-      const shareCents = shareOf.get(member.id) ?? 0;
-      const sentCents = sentBy.get(member.id) ?? 0;
-      const receivedCents = receivedBy.get(member.id) ?? 0;
-
-      return {
-        memberId: member.id,
-        name: member.user.name,
-        active: member.leftAt === null,
-        paidCents,
-        shareCents,
-        sentCents,
-        receivedCents,
-        balanceCents: paidCents - shareCents + sentCents - receivedCents,
-      };
-    });
+    return {
+      paid: toMap(paid.map((r) => ({ memberId: r.payerId, ...r._sum }))),
+      share: toMap(shares.map((r) => ({ memberId: r.memberId, ...r._sum }))),
+      sent: toMap(sent.map((r) => ({ memberId: r.fromMemberId, ...r._sum }))),
+      received: toMap(received.map((r) => ({ memberId: r.toMemberId, ...r._sum }))),
+    };
   }
 }

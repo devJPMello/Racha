@@ -54,9 +54,43 @@ describe('grupos', () => {
       const response = await bia.api.get('/api/groups').expect(200);
 
       expect(groupPageSchema.parse(response.body)).toEqual({
-        items: [expect.objectContaining({ name: 'Dividido', role: 'MEMBER', memberCount: 2 })],
+        items: [
+          expect.objectContaining({
+            name: 'Dividido',
+            role: 'MEMBER',
+            memberCount: 2,
+            myBalanceCents: 0,
+          }),
+        ],
         nextCursor: null,
       });
+    });
+
+    it('mostra o saldo de quem pediu em cada grupo', async () => {
+      const trip = await createGroup(ana, 'Viagem');
+      const biaOnTrip = await addMember(app, trip, bia);
+      const home = await createGroup(bia, 'Casa');
+      const anaAtHome = await addMember(app, home, ana);
+      const spend = (groupId: string, payerId: string, amountCents: number, others: string[]) =>
+        ana.api
+          .post(`/api/groups/${groupId}/expenses`, {
+            description: 'Mercado',
+            amountCents,
+            date: '2026-03-15',
+            payerId,
+            split: { type: 'EQUAL', participants: others.map((memberId) => ({ memberId })) },
+          })
+          .expect(201);
+      await spend(trip.id, trip.myMemberId, 1_000, [trip.myMemberId, biaOnTrip]);
+      await spend(home.id, home.myMemberId, 300, [anaAtHome]);
+
+      const response = await ana.api.get('/api/groups').expect(200);
+
+      const { items } = groupPageSchema.parse(response.body);
+      expect(items.map((group) => [group.name, group.myBalanceCents])).toEqual([
+        ['Casa', -300],
+        ['Viagem', 500],
+      ]);
     });
 
     it('pagina dos mais novos para os mais antigos', async () => {

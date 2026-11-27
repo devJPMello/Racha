@@ -37,10 +37,10 @@ function baseFields(group: GroupRecord) {
 
 export function toGroupSummary(
   group: GroupRecord,
-  role: Group['role'],
+  viewer: Pick<GroupSummary, 'role' | 'myBalanceCents'>,
   memberCount: number,
 ): GroupSummary {
-  return { ...baseFields(group), role, memberCount };
+  return { ...baseFields(group), ...viewer, memberCount };
 }
 
 export function toGroup(

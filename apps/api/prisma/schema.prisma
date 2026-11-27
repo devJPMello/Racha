@@ -226,6 +226,8 @@ model Settlement {
   createdBy GroupMember @relation("SettlementCreator", fields: [createdById, groupId], references: [id, groupId], onDelete: NoAction)
 
   @@index([groupId, paidAt, id])
+  @@index([fromMemberId])
+  @@index([toMemberId])
 }
 
 model Activity {
