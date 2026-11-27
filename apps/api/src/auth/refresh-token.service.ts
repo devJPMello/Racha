@@ -1,7 +1,8 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { ErrorCode } from '@racha/shared';
 import { AppException } from '../common/errors/app.exception';
+import { generateToken, hashToken } from '../common/opaque-token';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -25,9 +26,6 @@ const FAILURE_MESSAGES: Record<Failure, string> = {
 function failure(code: Failure): AppException {
   return new AppException(HttpStatus.UNAUTHORIZED, code, FAILURE_MESSAGES[code]);
 }
-
-// O token tem 256 bits aleatórios, então um hash rápido basta: não há o que adivinhar.
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 /**
  * Tokens de renovação opacos, de uso único.
@@ -112,7 +110,7 @@ export class RefreshTokenService {
   }
 
   private async create(tx: Prisma.TransactionClient, userId: string, familyId: string) {
-    const token = randomBytes(32).toString('base64url');
+    const token = generateToken();
     await tx.refreshToken.create({
       data: {
         userId,

@@ -4,6 +4,7 @@ export * from './auth.js';
 export * from './enums.js';
 export * from './errors.js';
 export * from './groups.js';
+export * from './invites.js';
 export * from './money.js';
 export * from './pagination.js';
 export * from './pix-key.js';
