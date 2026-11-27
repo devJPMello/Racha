@@ -20,4 +20,4 @@ apps/api/src/generated/
 Thumbs.db
 
 # Ferramentas locais
-.claude/settings.local.json
+.claude/
