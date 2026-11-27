@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Patch } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -6,7 +6,13 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { apiErrorSchema, type User, userSchema } from '@racha/shared';
+import {
+  apiErrorSchema,
+  type UpdateProfileInput,
+  updateProfileSchema,
+  type User,
+  userSchema,
+} from '@racha/shared';
 import { CurrentUserId } from '../auth/decorators/current-user-id.decorator';
 import { UsersService } from './users.service';
 
@@ -22,5 +28,15 @@ export class UsersController {
   @ApiOkResponse({ standardSchema: userSchema })
   me(@CurrentUserId() userId: string): Promise<User> {
     return this.users.getProfile(userId);
+  }
+
+  @Patch('me')
+  @ApiOperation({ summary: 'Atualiza o nome e a chave Pix' })
+  @ApiOkResponse({ standardSchema: userSchema })
+  updateMe(
+    @CurrentUserId() userId: string,
+    @Body({ schema: updateProfileSchema }) input: UpdateProfileInput,
+  ): Promise<User> {
+    return this.users.updateProfile(userId, input);
   }
 }
