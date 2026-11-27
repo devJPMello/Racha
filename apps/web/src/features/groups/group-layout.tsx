@@ -42,7 +42,7 @@ function Tabs() {
   const nav = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
 
-  // No celular a barra rola: a aba aberta precisa estar visível.
+  // Em telas muito estreitas a barra rola: a aba aberta precisa estar visível.
   useEffect(() => {
     const current = nav.current?.querySelector('[aria-current="page"]');
     current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
@@ -52,7 +52,8 @@ function Tabs() {
     <nav
       ref={nav}
       aria-label="Seções do grupo"
-      className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800"
+      // A barra de rolagem cobriria o marcador da aba aberta.
+      className="flex [scrollbar-width:none] overflow-x-auto border-b border-slate-200 dark:border-slate-800"
     >
       {TABS.map((tab) => (
         <NavLink
@@ -62,7 +63,8 @@ function Tabs() {
           end={tab.to === ''}
           className={({ isActive }) =>
             cx(
-              'flex min-h-11 shrink-0 items-center border-b-2 px-3 font-medium sm:px-4',
+              // As cinco cabem lado a lado a partir de 375px de largura.
+              'flex min-h-11 shrink-0 grow items-center justify-center border-b-2 px-1.5 text-[13px] font-medium sm:grow-0 sm:px-4 sm:text-base',
               isActive
                 ? 'border-brand-600 text-brand-700 dark:text-brand-400'
                 : 'border-transparent text-slate-600 dark:text-slate-400',
