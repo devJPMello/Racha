@@ -8,6 +8,7 @@ import { MoneyField } from '../../components/ui/money-field';
 import { errorMessage } from '../../lib/api/errors';
 import { useGroupMutation } from '../groups/api';
 import { createSettlement } from './api';
+import { PixSection } from './pix-section';
 import { transferTitle } from './transfer-title';
 
 interface PaymentDialogProps {
@@ -19,6 +20,7 @@ interface PaymentDialogProps {
   onClose: () => void;
 }
 
+/** Pagar com Pix e registrar o pagamento, ou só registrar o que foi pago por fora. */
 export function PaymentDialog({ group, transfer, maxCents, onClose }: PaymentDialogProps) {
   const [amount, setAmount] = useState<number | null>(transfer.amountCents);
   const [note, setNote] = useState('');
@@ -55,7 +57,7 @@ export function PaymentDialog({ group, transfer, maxCents, onClose }: PaymentDia
           error={amountError}
           hint="Pode ser um pagamento parcial."
         />
-
+        <PixSection group={group} transfer={transfer} amountCents={amountError ? null : amount} />
         <TextField
           label="Observação (opcional)"
           maxLength={140}

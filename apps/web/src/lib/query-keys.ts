@@ -11,7 +11,8 @@ export const queryKeys = {
     ['groups', groupId, 'expense', expenseId] as const,
   balances: (groupId: string) => ['groups', groupId, 'balances'] as const,
   settlements: (groupId: string) => ['groups', groupId, 'settlements'] as const,
-  pix: (groupId: string, query: object) => ['groups', groupId, 'pix', query] as const,
+  // Fora de `groups`: registrar o pagamento não deve buscar de novo o código já pago.
+  pix: (groupId: string, query: object) => ['pix', groupId, query] as const,
   invites: (groupId: string) => ['groups', groupId, 'invites'] as const,
   invitePreview: (token: string) => ['invites', token] as const,
 };
