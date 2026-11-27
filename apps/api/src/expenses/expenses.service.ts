@@ -7,6 +7,7 @@ import type {
   UpdateExpenseInput,
 } from '@racha/shared';
 import { ActivityService } from '../activity/activity.service';
+import { BalancesService } from '../balances/balances.service';
 import { AppException } from '../common/errors/app.exception';
 import { toPage } from '../common/pagination';
 import type { GroupMember, Prisma } from '../generated/prisma/client';
@@ -33,6 +34,7 @@ export class ExpensesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
+    private readonly balances: BalancesService,
   ) {}
 
   /** A despesa, suas partes e o registro no feed são gravados na mesma transação. */
@@ -95,7 +97,9 @@ export class ExpensesService {
           'A despesa foi alterada por outra pessoa. Recarregue e tente de novo.',
         );
       }
-      const { shares, ...fields } = await this.prepare(tx, groupId, input);
+      // Quem já estava na despesa pode continuar nela, mesmo que tenha saído do grupo.
+      const retained = [current.payerId, ...current.shares.map((share) => share.memberId)];
+      const { shares, ...fields } = await this.prepare(tx, groupId, input, retained);
 
       await tx.expenseShare.deleteMany({ where: { expenseId } });
       const updated = await tx.expense.update({
@@ -103,6 +107,7 @@ export class ExpensesService {
         data: { ...fields, version: { increment: 1 }, shares: { create: shares } },
         include: expenseInclude,
       });
+      await this.balances.assertFormerMembersSettled(tx, groupId);
       await this.activity.record(tx, {
         groupId,
         actorId: member.id,
@@ -129,6 +134,7 @@ export class ExpensesService {
       const { description, amountCents } = await this.findModifiable(tx, me, expenseId);
 
       await tx.expense.update({ where: { id: expenseId }, data: { deletedAt: new Date() } });
+      await this.balances.assertFormerMembersSettled(tx, groupId);
       await this.activity.record(tx, {
         groupId,
         actorId: member.id,
@@ -166,14 +172,18 @@ export class ExpensesService {
     return expense;
   }
 
-  /** Converte a entrada em colunas, validando os membros e calculando as partes. */
+  /**
+   * Converte a entrada em colunas, validando os membros e calculando as partes. Só participam
+   * membros ativos e os `retainedIds`.
+   */
   private async prepare(
     tx: Prisma.TransactionClient,
     groupId: string,
     { split, date, ...fields }: CreateExpenseInput,
+    retainedIds: string[] = [],
   ) {
     const members = await tx.groupMember.findMany({
-      where: { groupId, leftAt: null },
+      where: { groupId, OR: [{ leftAt: null }, { id: { in: retainedIds } }] },
       orderBy: memberOrder,
       select: { id: true },
     });

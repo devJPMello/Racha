@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { CreateSettlementInput, Page, PaginationQuery, Settlement } from '@racha/shared';
 import { z } from 'zod';
 import { ActivityService } from '../activity/activity.service';
+import { BalancesService } from '../balances/balances.service';
 import { AppException } from '../common/errors/app.exception';
 import { invalidCursor, toPage } from '../common/pagination';
 import type { GroupMember } from '../generated/prisma/client';
@@ -17,6 +18,7 @@ export class SettlementsService {
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
     private readonly transfers: TransferValidator,
+    private readonly balances: BalancesService,
   ) {}
 
   /** Registra que um pagamento foi feito. O app não movimenta dinheiro. */
@@ -100,6 +102,7 @@ export class SettlementsService {
         where: { id: settlementId },
         data: { deletedAt: new Date() },
       });
+      await this.balances.assertFormerMembersSettled(tx, groupId);
       await this.activity.record(tx, {
         groupId,
         actorId: member.id,

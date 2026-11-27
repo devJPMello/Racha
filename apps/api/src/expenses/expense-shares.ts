@@ -11,17 +11,17 @@ import { AppException } from '../common/errors/app.exception';
 /**
  * Valida quem participa e calcula as partes.
  *
- * `activeMemberIds` vem em ordem de entrada no grupo. Os participantes são reordenados por ela
- * antes do cálculo, para que os centavos que sobram não dependam da ordem em que o cliente os
- * enviou.
+ * `eligibleMemberIds` são as pessoas que podem participar, em ordem de entrada no grupo. Os
+ * participantes são reordenados por ela antes do cálculo, para que os centavos que sobram não
+ * dependam da ordem em que o cliente os enviou.
  */
 export function buildShares(
   totalCents: number,
   payerId: string,
   split: Split,
-  activeMemberIds: string[],
+  eligibleMemberIds: string[],
 ): CalculatedShare[] {
-  const position = new Map(activeMemberIds.map((id, index) => [id, index]));
+  const position = new Map(eligibleMemberIds.map((id, index) => [id, index]));
 
   const invalid: ErrorDetail[] = [
     { field: 'payerId', memberId: payerId },

@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import type { GroupBalances, MemberBalance } from '@racha/shared';
+import { AppException } from '../common/errors/app.exception';
 import { Prisma } from '../generated/prisma/client';
 import { memberOrder } from '../groups/group.mapper';
 import { PrismaService } from '../prisma/prisma.service';
@@ -36,6 +37,25 @@ export class BalancesService {
     return this.prisma.$transaction(read, {
       isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
     });
+  }
+
+  /**
+   * Quem saiu do grupo precisa continuar com saldo zero, porque não tem como pagar nem receber.
+   * Chame depois de alterar o histórico, na mesma transação: o erro desfaz a alteração.
+   */
+  async assertFormerMembersSettled(tx: Prisma.TransactionClient, groupId: string): Promise<void> {
+    const balances = await this.compute(tx, groupId);
+    const affected = balances.filter((m) => !m.active && m.balanceCents !== 0);
+
+    if (affected.length > 0) {
+      const names = affected.map((m) => m.name).join(', ');
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        'FORMER_MEMBER_BALANCE',
+        `Essa alteração mudaria o saldo de quem já saiu do grupo (${names}). ` +
+          'Convide a pessoa de volta antes de alterar.',
+      );
+    }
   }
 
   /**

@@ -29,6 +29,7 @@ export const errorCodeSchema = z.enum([
   'MEMBER_NOT_FOUND',
   'MEMBER_HAS_BALANCE',
   'LAST_ADMIN',
+  'FORMER_MEMBER_BALANCE',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
