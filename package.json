@@ -21,7 +21,8 @@
     "test:e2e": "pnpm run codegen && pnpm --filter @racha/api test:e2e",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:migrate": "pnpm --filter @racha/api prisma:migrate"
+    "db:migrate": "pnpm --filter @racha/api prisma:migrate",
+    "db:seed": "pnpm build && pnpm --filter @racha/api seed"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
