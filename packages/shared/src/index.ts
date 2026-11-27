@@ -1,5 +1,6 @@
 import './locale.js';
 
+export * from './activity.js';
 export * from './auth.js';
 export * from './balances.js';
 export * from './br-code.js';

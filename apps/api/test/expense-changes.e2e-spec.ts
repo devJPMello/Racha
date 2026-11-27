@@ -70,8 +70,15 @@ describe('despesas: edição e exclusão', () => {
           description: 'Feira',
           amountCents: 20_000,
           previous: { description: 'Mercado', amountCents: 10_000 },
+          changes: ['description', 'amount'],
         },
       });
+    });
+
+    it('não registra uma edição que não mudou nada', async () => {
+      await put(home.bia, { description: 'Mercado' }).expect(200);
+
+      await expect(prisma.activity.count({ where: { type: 'EXPENSE_UPDATED' } })).resolves.toBe(0);
     });
 
     it('permite ao admin editar a despesa de outra pessoa, sem mudar o autor', async () => {

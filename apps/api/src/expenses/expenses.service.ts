@@ -15,6 +15,7 @@ import { memberOrder } from '../groups/group.mapper';
 import { lockGroupAsMember } from '../groups/lock-group';
 import { PrismaService } from '../prisma/prisma.service';
 import { decodeExpenseCursor, encodeExpenseCursor } from './expense-cursor';
+import { describeExpenseChanges } from './expense-changes';
 import { buildShares } from './expense-shares';
 import { expenseInclude, toExpense } from './expense.mapper';
 import { canModifyExpense } from './expense-permissions';
@@ -108,17 +109,23 @@ export class ExpensesService {
         include: expenseInclude,
       });
       await this.balances.assertFormerMembersSettled(tx, groupId);
-      await this.activity.record(tx, {
-        groupId,
-        actorId: member.id,
-        type: 'EXPENSE_UPDATED',
-        subjectId: expenseId,
-        metadata: {
-          description: updated.description,
-          amountCents: updated.amountCents,
-          previous: { description: current.description, amountCents: current.amountCents },
-        },
-      });
+
+      const changes = describeExpenseChanges(current, updated);
+      // Salvar sem mudar nada não é notícia para o feed.
+      if (changes.length > 0) {
+        await this.activity.record(tx, {
+          groupId,
+          actorId: member.id,
+          type: 'EXPENSE_UPDATED',
+          subjectId: expenseId,
+          metadata: {
+            description: updated.description,
+            amountCents: updated.amountCents,
+            previous: { description: current.description, amountCents: current.amountCents },
+            changes,
+          },
+        });
+      }
       return updated;
     });
 
