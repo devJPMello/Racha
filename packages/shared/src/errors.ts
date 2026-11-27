@@ -20,6 +20,9 @@ export const errorCodeSchema = z.enum([
   'INVALID_CURSOR',
   'GROUP_NOT_FOUND',
   'INVITE_NOT_FOUND',
+  'EXPENSE_NOT_FOUND',
+  'INVALID_MEMBER',
+  'SPLIT_MISMATCH',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

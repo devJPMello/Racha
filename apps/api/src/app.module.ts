@@ -7,6 +7,7 @@ import { AllExceptionsFilter } from './common/errors/all-exceptions.filter';
 import { loggerParams } from './common/logging/logger.config';
 import { validationPipe } from './common/validation/validation.pipe';
 import { type Env, validateEnv } from './config/env';
+import { ExpensesModule } from './expenses/expenses.module';
 import { GroupsModule } from './groups/groups.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     GroupsModule,
+    ExpensesModule,
     HealthModule,
   ],
   providers: [
