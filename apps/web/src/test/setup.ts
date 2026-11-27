@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect } from 'vitest';
 import { session } from '../lib/api/session';
-import { server } from './server';
+import { server, unhandledRequests } from './server';
 
 // O jsdom não implementa as janelas modais. Basta o suficiente para abrir e fechar.
 Object.assign(HTMLDialogElement.prototype, {
@@ -14,13 +14,13 @@ Object.assign(HTMLDialogElement.prototype, {
   },
 });
 
-// Uma chamada sem resposta declarada faz o teste falhar.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {
   cleanup();
   server.resetHandlers();
   session.reset();
+  expect(unhandledRequests.splice(0), 'chamadas sem resposta declarada').toEqual([]);
 });
 
 afterAll(() => server.close());

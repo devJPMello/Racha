@@ -2,7 +2,15 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { apiError, url } from '../../test/api';
-import { groupListRoute, groupRoute, IDS, makeGroup, makeSummary, page } from '../../test/fixtures';
+import {
+  groupListRoute,
+  groupRoute,
+  IDS,
+  makeGroup,
+  makeSummary,
+  noExpensesRoute,
+  page,
+} from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 import { server } from '../../test/server';
 
@@ -64,6 +72,7 @@ describe('meus grupos', () => {
     server.use(
       groupListRoute(),
       groupRoute(),
+      noExpensesRoute,
       http.post(url('/groups'), async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(makeGroup(), { status: 201 });
@@ -119,6 +128,7 @@ describe('página do grupo', () => {
     let body: unknown;
     server.use(
       groupRoute(),
+      noExpensesRoute,
       http.patch(url(`/groups/${IDS.group}`), async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(makeGroup());
@@ -135,7 +145,7 @@ describe('página do grupo', () => {
   });
 
   it('não mostra a edição para quem não é admin', async () => {
-    server.use(groupRoute(makeGroup({ role: 'MEMBER' })));
+    server.use(groupRoute(makeGroup({ role: 'MEMBER' })), noExpensesRoute);
 
     open(path);
 

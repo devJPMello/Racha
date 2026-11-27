@@ -60,3 +60,8 @@ export const groupRoute = (group: Group = makeGroup()) =>
 
 export const groupListRoute = (items: GroupSummary[] = []) =>
   http.get(url('/groups'), () => HttpResponse.json(page(items)));
+
+/** A página do grupo abre na aba de despesas, que busca a lista. */
+export const noExpensesRoute = http.get(url(`/groups/${IDS.group}/expenses`), () =>
+  HttpResponse.json(page([])),
+);
