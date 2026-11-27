@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { useCurrentUser } from '../features/auth/use-session';
@@ -41,6 +41,8 @@ export function AppLayout() {
         {error && <Alert>{error}</Alert>}
         <Outlet />
       </main>
+      {/* Cada página nova começa no topo; "voltar" retorna ao ponto onde estava. */}
+      <ScrollRestoration />
     </>
   );
 }
