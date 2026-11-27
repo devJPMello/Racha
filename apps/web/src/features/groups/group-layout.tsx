@@ -1,11 +1,12 @@
 import type { Group } from '@racha/shared';
 import { useState } from 'react';
-import { Link, Outlet, useParams } from 'react-router';
+import { Link, NavLink, Outlet, useParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { PageSpinner } from '../../components/ui/spinner';
 import { RequestError } from '../../lib/api/errors';
+import { cx } from '../../lib/cx';
 import { updateGroup, useGroupMutation, useGroupQuery } from './api';
 import type { GroupContext } from './use-group';
 import { GroupForm } from './group-form';
@@ -26,6 +27,39 @@ function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
         }}
       />
     </Dialog>
+  );
+}
+
+const TABS = [
+  { to: '', label: 'Despesas' },
+  { to: 'saldos', label: 'Saldos' },
+];
+
+function Tabs() {
+  return (
+    <nav
+      aria-label="Seções do grupo"
+      className="flex border-b border-slate-200 dark:border-slate-800"
+    >
+      {TABS.map((tab) => (
+        <NavLink
+          key={tab.label}
+          to={tab.to}
+          // A primeira aba só fica marcada no endereço exato do grupo.
+          end={tab.to === ''}
+          className={({ isActive }) =>
+            cx(
+              '-mb-px flex min-h-11 items-center border-b-2 px-4 font-medium',
+              isActive
+                ? 'border-brand-600 text-brand-700 dark:text-brand-400'
+                : 'border-transparent text-slate-600 dark:text-slate-400',
+            )
+          }
+        >
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
   );
 }
 
@@ -72,6 +106,7 @@ export function GroupLayout() {
         )}
       </div>
 
+      <Tabs />
       <Outlet context={{ group } satisfies GroupContext} />
 
       {editing && <EditGroup group={group} onClose={() => setEditing(false)} />}
