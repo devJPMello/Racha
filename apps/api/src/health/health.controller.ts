@@ -4,9 +4,11 @@ import { apiErrorSchema } from '@racha/shared';
 import { z } from 'zod';
 import { AppException } from '../common/errors/app.exception';
 import { PrismaService } from '../prisma/prisma.service';
+import { Public } from '../auth/decorators/public.decorator';
 
 const healthSchema = z.strictObject({ status: z.literal('ok'), database: z.literal('up') });
 
+@Public()
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);

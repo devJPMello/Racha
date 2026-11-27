@@ -7,6 +7,8 @@ const envSchema = z.object({
     protocol: /^postgres(ql)?$/,
     error: 'informe uma URL postgresql://',
   }),
+  /** Chave que assina os tokens de acesso. Quem a conhece consegue se passar por qualquer usuário. */
+  JWT_ACCESS_SECRET: z.string().min(32, 'use um segredo aleatório com pelo menos 32 caracteres'),
   /** Endereço da aplicação web: origem liberada no CORS e base dos links de convite. */
   WEB_URL: z
     .url({ protocol: /^https?$/, error: 'informe uma URL http(s)://' })
