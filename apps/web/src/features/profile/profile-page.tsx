@@ -67,8 +67,8 @@ function ProfileForm({ user }: { user: User }) {
       <fieldset className="space-y-4">
         <legend className="mb-1 text-lg font-semibold">Chave Pix</legend>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Opcional. Com ela, quem te deve recebe o QR Code pronto. Só quem divide um grupo com você
-          e vai te pagar consegue vê-la.
+          Opcional. Com ela, quem te deve recebe o QR Code pronto. A chave só aparece para quem vai
+          te pagar e para os admins dos seus grupos.
         </p>
         <SelectField label="Tipo de chave" {...form.register('pixType')}>
           <option value="">Sem chave Pix</option>
