@@ -1,6 +1,7 @@
 import { formatCents, type Group, type SpendingReport } from '@racha/shared';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { memberLabel } from '../groups/members';
+import { axisTicks } from './axis-ticks';
 import { ChartCard, ChartTooltip, INITIAL_WIDTH, SERIES, shortLabel } from './chart-parts';
 
 const ROW_HEIGHT = 56;
@@ -20,6 +21,7 @@ export function MemberChart({ group, report }: { group: Group; report: SpendingR
     label: memberLabel(group, row.memberId),
   }));
   const height = data.length * ROW_HEIGHT + AXIS_HEIGHT;
+  const ticks = axisTicks(Math.max(0, ...data.flatMap((row) => [row.paidCents, row.shareCents])));
 
   return (
     <ChartCard
@@ -42,14 +44,17 @@ export function MemberChart({ group, report }: { group: Group; report: SpendingR
         <BarChart
           data={data}
           layout="vertical"
-          margin={{ top: 0, right: 24, bottom: 0, left: 0 }}
+          // Folga para o texto da última marca não encostar na borda.
+          margin={{ top: 0, right: 32, bottom: 0, left: 0 }}
           barGap={2}
         >
           <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
           <XAxis
             type="number"
             height={AXIS_HEIGHT}
-            tickCount={4}
+            ticks={ticks}
+            domain={[0, ticks.at(-1)!]}
+            interval={0}
             tickLine={false}
             axisLine={false}
             tick={{ fill: 'var(--chart-text)', fontSize: 12 }}
@@ -65,7 +70,10 @@ export function MemberChart({ group, report }: { group: Group; report: SpendingR
             tick={{ fill: 'var(--chart-text)', fontSize: 13 }}
             tickFormatter={shortLabel}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--chart-hover)' }} />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ fill: 'var(--chart-hover)', stroke: 'none' }}
+          />
           <Bar
             dataKey="paidCents"
             name="Pagou"

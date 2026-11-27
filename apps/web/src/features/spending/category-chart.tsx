@@ -42,7 +42,10 @@ export function CategoryChart({ report }: { report: SpendingReport }) {
             tick={{ fill: 'var(--chart-text)', fontSize: 13 }}
             tickFormatter={shortLabel}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--chart-hover)' }} />
+          <Tooltip
+            content={<ChartTooltip />}
+            cursor={{ fill: 'var(--chart-hover)', stroke: 'none' }}
+          />
           <Bar
             dataKey="amountCents"
             name="Total"
