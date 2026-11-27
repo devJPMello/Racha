@@ -1,0 +1,27 @@
+name: racha
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      # Credenciais apenas para desenvolvimento local.
+      POSTGRES_USER: racha
+      POSTGRES_PASSWORD: racha
+      POSTGRES_DB: racha
+    ports:
+      # 5442 no host para não colidir com outros Postgres locais.
+      - '127.0.0.1:${POSTGRES_PORT:-5442}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # `-h 127.0.0.1`: o servidor temporário da inicialização só escuta no socket,
+      # então o container não é marcado como saudável antes da hora.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U racha -d racha']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
