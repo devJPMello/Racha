@@ -4,12 +4,16 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API e a aplicação web já funcionam de ponta a ponta. Faltam o
-> feed com gráficos, o app mobile e o deploy.
+> Projeto em desenvolvimento. A API e a aplicação web estão completas. Faltam o app mobile e o
+> deploy.
 
-| Grupos                                          | Nova despesa                                        | Saldos                                             | Pix                                         |
-| ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| ![Lista de grupos](docs/screenshots/grupos.jpg) | ![Divisão por partes](docs/screenshots/despesa.jpg) | ![Quem deve pra quem](docs/screenshots/saldos.jpg) | ![QR Code do Pix](docs/screenshots/pix.jpg) |
+| Grupos                                          | Nova despesa                                        | Saldos                                             |
+| ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| ![Lista de grupos](docs/screenshots/grupos.jpg) | ![Divisão por partes](docs/screenshots/despesa.jpg) | ![Quem deve pra quem](docs/screenshots/saldos.jpg) |
+
+| Pix                                         | Resumo de gastos                                     | Atividade                                             |
+| ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| ![QR Code do Pix](docs/screenshots/pix.jpg) | ![Gastos por categoria](docs/screenshots/resumo.jpg) | ![Feed de atividades](docs/screenshots/atividade.jpg) |
 
 ## Roteiro
 
@@ -17,7 +21,7 @@ para quitar. O app só gera o código: não processa pagamentos.
 - [x] **Fase 2:** autenticação, grupos, convites e despesas
 - [x] **Fase 3:** saldos, simplificação de dívidas e quitações
 - [x] **Fase 4:** web com grupos, despesas, saldos e Pix
-- [ ] **Fase 5:** feed de atividades e resumo de gastos
+- [x] **Fase 5:** feed de atividades e resumo de gastos
 - [ ] **Fase 6:** app mobile com notificações
 - [ ] **Fase 7:** deploy
 
@@ -165,8 +169,8 @@ força bruta independente em 1.500 casos aleatórios.
 
 ## Aplicação web
 
-React 19, Vite, Tailwind, TanStack Query, React Hook Form e React Router, sem biblioteca de
-componentes. Pensada primeiro para o celular, com tema claro e escuro conforme o sistema.
+React 19, Vite, Tailwind, TanStack Query, React Hook Form, React Router e Recharts, sem
+biblioteca de componentes. Pensada primeiro para o celular, com tema claro e escuro conforme o sistema.
 
 - **Sessão.** O access token fica só em memória e o refresh token em um cookie `httpOnly`.
   A renovação acontece uma de cada vez, inclusive entre abas
@@ -179,6 +183,16 @@ componentes. Pensada primeiro para o celular, com tema claro e escuro conforme o
 - **Conflitos.** Se outra pessoa alterou a despesa, a tela avisa e recarrega a versão atual.
 - **Testes** com Testing Library e MSW: o app inteiro é renderizado e usado como no navegador, e
   uma chamada sem resposta simulada faz o teste falhar.
+
+## Feed e resumo de gastos
+
+- Cada ação grava o seu evento **na mesma transação**: não existe alteração sem registro. O evento
+  guarda um retrato do momento (nomes e valores), e uma edição diz o que mudou.
+- O resumo soma os gastos por categoria e por pessoa **no banco**, em um retrato consistente, com
+  filtro por período. Quitações e despesas excluídas não contam.
+- Os gráficos usam barras horizontais com cores validadas para daltonismo nos dois temas, e cada
+  um tem a mesma informação em tabela. A biblioteca de gráficos só é baixada por quem abre o
+  resumo.
 
 ## Segurança e consistência
 
