@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
+import { BalancesModule } from './balances/balances.module';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter';
 import { loggerParams } from './common/logging/logger.config';
 import { validationPipe } from './common/validation/validation.pipe';
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     GroupsModule,
     ExpensesModule,
+    BalancesModule,
     HealthModule,
   ],
   providers: [

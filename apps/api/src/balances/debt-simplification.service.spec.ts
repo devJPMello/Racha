@@ -1,9 +1,9 @@
+import type { Transfer } from '@racha/shared';
 import {
   type Balance,
   DebtSimplificationService,
   EXACT_LIMIT,
   settleGreedily,
-  type Transfer,
 } from './debt-simplification.service';
 
 const service = new DebtSimplificationService();

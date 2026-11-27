@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { GroupBalances, Transfer } from '@racha/shared';
 
 export interface Balance {
   memberId: string;
@@ -6,19 +7,8 @@ export interface Balance {
   balanceCents: number;
 }
 
-export interface Transfer {
-  fromMemberId: string;
-  toMemberId: string;
-  amountCents: number;
-}
-
 /** `EXACT` garante o menor número de transferências; `GREEDY` é uma aproximação. */
-export type SimplificationStrategy = 'EXACT' | 'GREEDY';
-
-export interface Simplification {
-  transfers: Transfer[];
-  strategy: SimplificationStrategy;
-}
+export type Simplification = Pick<GroupBalances, 'transfers' | 'strategy'>;
 
 /**
  * Máximo de pessoas para a busca exata, contado depois de resolver os pares opostos.
