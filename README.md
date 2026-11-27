@@ -4,14 +4,14 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API já cobre contas, grupos, convites e despesas. Saldos, Pix e
-> as interfaces vêm nas próximas fases.
+> Projeto em desenvolvimento. A API está completa para contas, grupos, despesas, saldos,
+> quitações e Pix. As interfaces web e mobile vêm nas próximas fases.
 
 ## Roteiro
 
 - [x] **Fase 1:** monorepo, Docker Compose, Prisma e modelagem do banco
 - [x] **Fase 2:** autenticação, grupos, convites e despesas
-- [ ] **Fase 3:** saldos, simplificação de dívidas e quitações
+- [x] **Fase 3:** saldos, simplificação de dívidas e quitações
 - [ ] **Fase 4:** web com grupos, despesas, saldos e Pix
 - [ ] **Fase 5:** feed de atividades e resumo de gastos
 - [ ] **Fase 6:** app mobile com notificações
@@ -33,7 +33,7 @@ flowchart LR
 
 O `packages/shared` guarda os contratos da API em Zod: o mesmo schema valida a requisição, gera a
 documentação OpenAPI e tipa os clientes. Regras sem dependência de banco, como a divisão de
-despesas e a validação de chaves Pix, também ficam lá.
+despesas, a validação de chaves Pix e o gerador do Pix copia e cola, também ficam lá.
 
 ## Modelo de dados
 
@@ -88,6 +88,77 @@ aritmética inteira ([`split.ts`](packages/shared/src/split.ts)):
 A soma das partes é sempre igual ao total, ninguém se afasta um centavo ou mais da sua cota, e o
 resultado não depende da ordem em que o cliente enviou os participantes.
 
+## Saldos
+
+```
+saldo = o que pagou − sua parte nas despesas + quitações pagas − quitações recebidas
+```
+
+Positivo é a receber, negativo é dívida, e a soma do grupo é sempre zero. Nada disso é
+armazenado: o saldo é calculado das despesas e quitações não excluídas, em uma transação
+`REPEATABLE READ`, para que uma gravação simultânea não desequilibre a leitura.
+
+## Como as dívidas são simplificadas
+
+Se Ana deve a Bruno e Bruno deve o mesmo a Carla, basta Ana pagar a Carla. A pergunta geral é:
+**qual é o menor número de transferências que zera todos os saldos?**
+
+### A ideia
+
+Com `n` pessoas de saldo diferente de zero, `n − 1` transferências sempre bastam. Mas, se as
+pessoas puderem ser separadas em grupos que somam zero **sozinhos**, cada grupo se resolve à
+parte e economiza uma transferência:
+
+```
+mínimo de transferências = n − (maior número de grupos disjuntos que somam zero)
+```
+
+Exemplo com os saldos `−6, −5, +1, +3, +3, +4`:
+
+| Estratégia                                    | Como resolve                    | Transferências |
+| --------------------------------------------- | ------------------------------- | -------------- |
+| Gulosa: maior devedor paga o maior credor     | mistura todo mundo              | **5**          |
+| Exata: encontra os grupos antes de transferir | `{−6, +3, +3}` e `{−5, +1, +4}` | **4**          |
+
+### O algoritmo
+
+Encontrar o maior número de grupos é um problema **NP-difícil** (generaliza a soma de
+subconjuntos). Como grupos de amigos são pequenos, o Racha resolve de forma exata em três passos
+([`debt-simplification.service.ts`](apps/api/src/balances/debt-simplification.service.ts)):
+
+1. **Pares opostos** (`+30` e `−30`) são pagos direto. Isso nunca piora o resultado e reduz o
+   problema.
+2. **Programação dinâmica sobre subconjuntos**, com até 16 pessoas restantes. Cada subconjunto é
+   representado pelos bits de um número, e para cada um calcula-se:
+
+   ```
+   best[s] = max(best[s sem i], para cada i em s) + (soma[s] == 0 ? 1 : 0)
+   ```
+
+   Refazendo o caminho a partir do conjunto completo, cada ponto em que a soma zera fecha um
+   grupo. Custo `O(n · 2ⁿ)`: cerca de 1 milhão de passos para 16 pessoas.
+
+3. Dentro de cada grupo, o **guloso** usa exatamente `tamanho − 1` transferências.
+
+Acima do limite, o guloso resolve todos de uma vez (no máximo `n − 1` transferências) e a
+resposta da API informa `"strategy": "GREEDY"`. Os testes comparam o resultado com uma busca por
+força bruta independente em 1.500 casos aleatórios.
+
+## Quitações e Pix copia e cola
+
+- Quem paga, quem recebe ou um admin registra a quitação. Ela pode ser parcial, nunca passa da
+  dívida de quem paga nem do crédito de quem recebe, e pode ser desfeita.
+- O Pix é um **QR Code estático** no padrão BR Code
+  ([`br-code.ts`](packages/shared/src/br-code.ts)): uma sequência de campos
+  `identificador + tamanho + valor`, encerrada por um CRC16 (polinômio `0x1021`, valor inicial
+  `0xFFFF`) que cobre inclusive o cabeçalho `6304` do próprio campo.
+- Nome e cidade vão sem acentos e cortados em 25 e 15 caracteres. O app do banco mostra o nome
+  registrado para a chave.
+- O gerador reproduz os exemplos publicados nos manuais do Banco Central.
+- O Racha **só gera o texto**: não movimenta dinheiro nem confirma pagamentos. Depois de pagar,
+  a quitação é registrada no app.
+- Como o código revela a chave, só as pessoas envolvidas na transferência (ou um admin) o geram.
+
 ## Segurança e consistência
 
 - Senhas com **argon2id**. Login responde igual para senha errada e e-mail inexistente.
@@ -98,8 +169,12 @@ resultado não depende da ordem em que o cliente enviou os participantes.
 - Limite de tentativas em cadastro, login e renovação.
 - Quem não participa de um grupo recebe `404`, sem descobrir se ele existe.
 - Convites vencem em 7 dias, podem ser revogados e não aparecem nos logs.
-- Criar, editar e excluir despesas acontece em transação, com o grupo travado. A edição usa
-  controle de versão: quem salvar por cima de uma alteração recebe `409`.
+- Despesas, quitações e mudanças de membros acontecem em transação, com o grupo travado e a
+  permissão conferida de novo dentro dela. A edição de despesa usa controle de versão: quem salvar
+  por cima de uma alteração recebe `409`.
+- Só é possível sair ou ser removido com saldo zero, e o grupo nunca fica sem admin enquanto tiver
+  membros. Alterações no histórico que mudariam o saldo de quem já saiu são recusadas.
+- Remover um membro revoga os convites do grupo, para que a pessoa não volte por um link antigo.
 
 ## Como rodar localmente
 
@@ -128,7 +203,8 @@ pnpm dev:api
 - Documentação interativa (Swagger): <http://localhost:3000/docs>
 - Saúde da API: <http://localhost:3000/health>
 
-O seed cria os grupos **Viagem Jalapão** e **Apê**, com os quatro tipos de divisão. Para entrar,
+O seed cria os grupos **Viagem Jalapão** e **Apê**, com os quatro tipos de divisão e uma
+quitação em cada. Ele não altera dados que já existam. Para entrar,
 use `ana@racha.test` (admin da viagem), `bruno@racha.test`, `carla@racha.test` ou
 `diego@racha.test`, todas com a senha `racha-demo-123`.
 
