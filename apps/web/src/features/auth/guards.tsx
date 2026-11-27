@@ -19,13 +19,14 @@ function Offline() {
 
 /** Rotas que exigem login. Quem não está logado volta para onde queria ir depois de entrar. */
 export function RequireAuth() {
-  const { status } = useSession();
+  const state = useSession();
   const location = useLocation();
 
-  if (status === 'loading') return <PageSpinner />;
-  if (status === 'offline') return <Offline />;
-  if (status === 'anonymous') {
-    const returnTo = `${location.pathname}${location.search}`;
+  if (state.status === 'loading') return <PageSpinner />;
+  if (state.status === 'offline') return <Offline />;
+  if (state.status === 'anonymous') {
+    // Quem saiu de propósito não deve voltar para a página anterior: pode entrar outra pessoa.
+    const returnTo = state.signedOut ? '/' : `${location.pathname}${location.search}`;
     return <Navigate to={withReturnPath('/entrar', returnTo)} replace />;
   }
   return <Outlet />;

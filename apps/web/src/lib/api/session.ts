@@ -4,7 +4,8 @@ import { send } from './send';
 
 export type SessionState =
   | { status: 'loading' }
-  | { status: 'anonymous' }
+  /** `signedOut` distingue quem saiu de propósito de quem teve a sessão vencida. */
+  | { status: 'anonymous'; signedOut?: true }
   | { status: 'authenticated'; user: User }
   /** Não foi possível falar com o servidor, então não se sabe se há sessão. */
   | { status: 'offline' };
@@ -40,7 +41,7 @@ export class Session {
   constructor() {
     // Entrar ou sair em uma aba vale para as outras.
     this.channel?.addEventListener('message', ({ data }: MessageEvent<Message>) => {
-      if (data === 'signed-out') this.end();
+      if (data === 'signed-out') this.end({ signedOut: true });
       else void this.restore();
     });
   }
@@ -90,15 +91,15 @@ export class Session {
   async signOut(): Promise<void> {
     // Na fila, para revogar o token mais recente.
     await withCrossTabLock(() => send('/auth/logout', { method: 'POST' }));
-    this.end();
+    this.end({ signedOut: true });
     this.channel?.postMessage('signed-out' satisfies Message);
   }
 
   /** Encerra a sessão apenas nesta aba. */
-  end(): void {
+  end({ signedOut }: { signedOut?: true } = {}): void {
     this.generation += 1;
     this.token = null;
-    this.setState({ status: 'anonymous' });
+    this.setState({ status: 'anonymous', signedOut });
   }
 
   /** Volta ao estado inicial. Usado entre testes. */

@@ -185,6 +185,6 @@ describe('abertura e saída', () => {
     await session.signOut();
 
     expect(loggedOut).toBe(true);
-    expect(session.getState()).toEqual({ status: 'anonymous' });
+    expect(session.getState()).toEqual({ status: 'anonymous', signedOut: true });
   });
 });

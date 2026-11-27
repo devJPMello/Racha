@@ -1,11 +1,15 @@
 import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { apiError, authSession, refreshFails, refreshSucceeds, url } from '../../test/api';
+import { groupListRoute } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 import { server } from '../../test/server';
 
 const heading = (name: string) => screen.findByRole('heading', { name });
+
+// A tela inicial, para onde o login leva, carrega os grupos.
+beforeEach(() => server.use(groupListRoute()));
 
 describe('login', () => {
   it('leva quem não entrou para a tela de login', async () => {
@@ -85,13 +89,14 @@ describe('login', () => {
     expect(await heading('Meus grupos')).toBeInTheDocument();
   });
 
-  it('sai da conta', async () => {
+  it('sai da conta sem guardar a página para o próximo login', async () => {
     server.use(http.post(url('/auth/logout'), () => new HttpResponse(null, { status: 204 })));
-    const { user } = renderApp('/', { signedIn: true });
+    const { user, router } = renderApp('/perfil', { signedIn: true });
 
     await user.click(await screen.findByRole('button', { name: 'Sair da conta' }));
 
     expect(await heading('Entrar')).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
   });
 });
 
