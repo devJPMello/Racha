@@ -1,6 +1,6 @@
 import type { Group } from '@racha/shared';
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
@@ -33,14 +33,25 @@ function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
 const TABS = [
   { to: '', label: 'Despesas' },
   { to: 'saldos', label: 'Saldos' },
+  { to: 'atividade', label: 'Atividade' },
   { to: 'membros', label: 'Membros' },
 ];
 
 function Tabs() {
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  // No celular a barra rola: a aba aberta precisa estar visível.
+  useEffect(() => {
+    const current = nav.current?.querySelector('[aria-current="page"]');
+    current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [pathname]);
+
   return (
     <nav
+      ref={nav}
       aria-label="Seções do grupo"
-      className="flex border-b border-slate-200 dark:border-slate-800"
+      className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800"
     >
       {TABS.map((tab) => (
         <NavLink
@@ -50,7 +61,7 @@ function Tabs() {
           end={tab.to === ''}
           className={({ isActive }) =>
             cx(
-              '-mb-px flex min-h-11 items-center border-b-2 px-4 font-medium',
+              'flex min-h-11 shrink-0 items-center border-b-2 px-3 font-medium sm:px-4',
               isActive
                 ? 'border-brand-600 text-brand-700 dark:text-brand-400'
                 : 'border-transparent text-slate-600 dark:text-slate-400',

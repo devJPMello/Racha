@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { ActivityPage } from '../features/activity/activity-page';
 import { GuestOnly, RequireAuth } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/login-page';
 import { RegisterPage } from '../features/auth/register-page';
@@ -34,6 +35,7 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <ExpensesPage /> },
               { path: 'saldos', element: <BalancesPage /> },
+              { path: 'atividade', element: <ActivityPage /> },
               { path: 'membros', element: <MembersPage /> },
               { path: 'despesas/nova', element: <ExpensePage /> },
               { path: 'despesas/:expenseId', element: <ExpensePage /> },
