@@ -24,6 +24,15 @@ export const createExpenseSchema = z.strictObject({
 });
 export type CreateExpenseInput = z.output<typeof createExpenseSchema>;
 
+/** A edição substitui a despesa inteira. */
+export const updateExpenseSchema = z.strictObject({
+  ...expenseFields,
+  category: expenseCategorySchema,
+  /** Versão que foi editada. Se outra pessoa salvou nesse meio-tempo, a API recusa. */
+  version: z.int().positive(),
+});
+export type UpdateExpenseInput = z.output<typeof updateExpenseSchema>;
+
 export const expenseShareSchema = z.strictObject({
   memberId: z.uuid(),
   amountCents: z.int(),

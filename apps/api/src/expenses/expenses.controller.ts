@@ -1,7 +1,21 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -18,6 +32,8 @@ import {
   type Page,
   type PaginationQuery,
   paginationSchema,
+  type UpdateExpenseInput,
+  updateExpenseSchema,
 } from '@racha/shared';
 import { z } from 'zod';
 import type { GroupMember } from '../generated/prisma/client';
@@ -66,5 +82,33 @@ export class ExpensesController {
     @Param('expenseId', { schema: z.uuid() }) expenseId: string,
   ): Promise<Expense> {
     return this.expenses.get(member, expenseId);
+  }
+
+  @Put(':expenseId')
+  @GroupScoped()
+  @ApiOperation({ summary: 'Substitui uma despesa (quem lançou ou um admin)' })
+  @ApiOkResponse({ standardSchema: expenseSchema })
+  @ApiForbiddenResponse({ standardSchema: apiErrorSchema })
+  @ApiConflictResponse({ standardSchema: apiErrorSchema, description: 'Versão desatualizada' })
+  @ApiUnprocessableEntityResponse({ standardSchema: apiErrorSchema })
+  update(
+    @CurrentMember() member: GroupMember,
+    @Param('expenseId', { schema: z.uuid() }) expenseId: string,
+    @Body({ schema: updateExpenseSchema }) input: UpdateExpenseInput,
+  ): Promise<Expense> {
+    return this.expenses.update(member, expenseId, input);
+  }
+
+  @Delete(':expenseId')
+  @GroupScoped()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Exclui uma despesa (quem lançou ou um admin)' })
+  @ApiNoContentResponse()
+  @ApiForbiddenResponse({ standardSchema: apiErrorSchema })
+  remove(
+    @CurrentMember() member: GroupMember,
+    @Param('expenseId', { schema: z.uuid() }) expenseId: string,
+  ): Promise<void> {
+    return this.expenses.remove(member, expenseId);
   }
 }
