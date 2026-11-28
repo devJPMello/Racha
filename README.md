@@ -4,9 +4,8 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API e a aplicação web estão completas. O app mobile funciona no
-> emulador, mas as notificações ainda não foram validadas em um _development build_. Falta também o
-> deploy.
+> Projeto em desenvolvimento. A API, a web e o app mobile estão completos. As notificações ainda
+> não foram validadas em um _development build_, e falta o deploy.
 
 | Grupos                                          | Nova despesa                                        | Saldos                                             |
 | ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
@@ -172,7 +171,8 @@ força bruta independente em 1.500 casos aleatórios.
 ## Aplicação web
 
 React 19, Vite, Tailwind, TanStack Query, React Hook Form, React Router e Recharts, sem
-biblioteca de componentes. Pensada primeiro para o celular, com tema claro e escuro conforme o sistema.
+biblioteca de componentes. Pensada primeiro para o celular, com as abas do grupo na base da tela,
+e tema claro e escuro conforme o sistema.
 
 - **Sessão.** O access token fica só em memória e o refresh token em um cookie `httpOnly`.
   A renovação acontece uma de cada vez, inclusive entre abas
@@ -182,7 +182,7 @@ biblioteca de componentes. Pensada primeiro para o celular, com tema claro e esc
 - **Dinheiro nos formulários.** O que se digita vira centavos inteiros direto, e porcentagens
   viram pontos-base, sem passar por `float`
   ([`money-input.ts`](packages/shared/src/money-input.ts) e
-  [`decimal.ts`](apps/web/src/lib/decimal.ts)).
+  [`hundredths.ts`](packages/shared/src/hundredths.ts)).
 - **Prévia da divisão** calculada pela mesma função que a API usa.
 - **Conflitos.** Se outra pessoa alterou a despesa, a tela avisa e recarrega a versão atual.
 - **Testes** com Testing Library e MSW: o app inteiro é renderizado e usado como no navegador, e
@@ -198,18 +198,29 @@ biblioteca de componentes. Pensada primeiro para o celular, com tema claro e esc
   um tem a mesma informação em tabela. A biblioteca de gráficos só é baixada por quem abre o
   resumo.
 
+## Uma identidade, duas interfaces
+
+Web e app usam a mesma paleta, os mesmos ícones por categoria, a mesma cor de avatar por pessoa e
+a mesma lógica de telas, tudo no `shared`
+([`theme.ts`](packages/shared/src/theme.ts)): formulário de despesa e prévia da divisão, perfil,
+texto do feed e filtro por período. Cada interface só desenha.
+
+- Os testes conferem o **contraste** de cada combinação de texto e fundo, nos temas claro e escuro,
+  e que a folha de estilos da web continua igual à paleta.
+
 ## App mobile
 
-React Native com Expo (SDK 58) e Expo Router, feito para o que se faz com o celular na mão: ver o
-saldo, **lançar uma despesa** em poucos toques e ser avisado quando alguém lançar. Cadastro,
-convites, quitações, Pix, edição e gráficos ficam na web.
+React Native com Expo (SDK 58) e Expo Router. Faz **o mesmo que a web**: conta, grupos e convites,
+despesas com os quatro tipos de divisão, saldos e Pix com QR Code, membros, resumo, atividade e
+perfil. Avisa no celular quando alguém lança uma despesa.
 
 | Grupo                                               | Lançamento rápido                                                | Despesa                                                    |
 | --------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
 | ![Tela do grupo](docs/screenshots/mobile-grupo.jpg) | ![Lançamento de despesa](docs/screenshots/mobile-lancamento.jpg) | ![Divisão da despesa](docs/screenshots/mobile-despesa.jpg) |
 
-- **Lançamento rápido.** Já vem com você pagando, a data de hoje e a divisão igual entre todos,
-  com a parte de cada um calculada pela mesma função que a API usa.
+- **Lançamento rápido.** O formulário abre no valor, com você pagando, a data de hoje e a divisão
+  igual entre todos.
+- **Convites.** O link abre a versão web; no app, é só colá-lo em _Tenho um convite_.
 - **Sessão.** O refresh token fica no cofre do sistema (Keystore ou Keychain) e o access token só
   em memória. Sair exige conexão, porque é o servidor que revoga a sessão e para de avisar o
   aparelho.
