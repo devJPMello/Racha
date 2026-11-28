@@ -22,7 +22,10 @@ function ExpenseItem({ group, expense }: { group: Group; expense: Expense }) {
 
   return (
     <li>
-      <Link to={`despesas/${expense.id}`} className={cx(linkCardClasses, 'flex gap-3 p-3.5')}>
+      <Link
+        to={`despesas/${expense.id}`}
+        className={cx(linkCardClasses, 'flex h-full gap-3 p-3.5')}
+      >
         <CategoryIcon category={expense.category} />
         <span className="min-w-0 flex-1">
           <span className="flex items-start justify-between gap-3">
@@ -75,7 +78,7 @@ export function ExpensesPage() {
         <EmptyState icon={ReceiptText}>Nenhuma despesa ainda. Lance a primeira.</EmptyState>
       )}
 
-      <ul className="space-y-3" aria-label="Despesas">
+      <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2" aria-label="Despesas">
         {expenses.items?.map((expense) => (
           <ExpenseItem key={expense.id} group={group} expense={expense} />
         ))}

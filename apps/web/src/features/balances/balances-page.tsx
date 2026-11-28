@@ -33,7 +33,10 @@ function Balances({ balances }: { balances: GroupBalances }) {
 
   return (
     <>
-      <section aria-labelledby="transfers-title" className="space-y-3">
+      <section
+        aria-labelledby="transfers-title"
+        className="space-y-3 xl:col-start-1 xl:row-start-1"
+      >
         <div>
           <SectionTitle id="transfers-title">Quem deve pra quem</SectionTitle>
           {balances.transfers.length > 0 && (
@@ -73,7 +76,10 @@ function Balances({ balances }: { balances: GroupBalances }) {
         </ul>
       </section>
 
-      <section aria-labelledby="members-title" className="space-y-3">
+      <section
+        aria-labelledby="members-title"
+        className="space-y-3 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+      >
         <SectionTitle id="members-title">Saldo de cada pessoa</SectionTitle>
         <Card>
           <ul className="divide-y divide-line">
@@ -130,13 +136,16 @@ export function BalancesPage() {
   const balances = useBalances(group.id);
 
   return (
-    <>
+    // Em telas largas: o que fazer e o histórico à esquerda, a situação de cada um à direita.
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6">
       {balances.isPending && <PageSpinner />}
       {balances.isError && !balances.data && (
         <LoadError error={balances.error} onRetry={() => void balances.refetch()} />
       )}
       {balances.data && <Balances balances={balances.data} />}
-      <SettlementHistory />
-    </>
+      <div className="xl:col-start-1 xl:row-start-2">
+        <SettlementHistory />
+      </div>
+    </div>
   );
 }

@@ -26,7 +26,7 @@ function Figure({ label, value, large }: { label: string; value: string; large?:
   return (
     <div
       className={cx(
-        'p-4',
+        'flex flex-col justify-center p-4',
         large ? 'bg-hero col-span-2 rounded-3xl text-on-hero shadow-card' : cardClasses,
       )}
     >
@@ -46,7 +46,7 @@ function Report({ group, report }: { group: Group; report: SpendingReport }) {
 
   return (
     <>
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Figure label="Total do grupo" value={formatCents(report.totalCents)} large />
         <Figure label="Sua parte" value={formatCents(myShare)} />
         <Figure label="Despesas" value={String(report.expenseCount)} />
@@ -54,10 +54,10 @@ function Report({ group, report }: { group: Group; report: SpendingReport }) {
       {report.expenseCount === 0 ? (
         <EmptyState icon={ChartColumn}>Nenhuma despesa neste período.</EmptyState>
       ) : (
-        <>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
           <CategoryChart report={report} />
           <MemberChart group={group} report={report} />
-        </>
+        </div>
       )}
     </>
   );

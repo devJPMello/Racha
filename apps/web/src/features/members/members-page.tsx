@@ -122,10 +122,12 @@ function LeaveGroup() {
 
 export function MembersPage() {
   return (
-    <>
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start xl:gap-x-6">
       <MemberList />
       <InviteSection />
-      <LeaveGroup />
-    </>
+      <div className="xl:col-span-2">
+        <LeaveGroup />
+      </div>
+    </div>
   );
 }

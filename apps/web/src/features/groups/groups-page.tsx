@@ -1,4 +1,3 @@
-import { avatarColor, initials } from '@racha/shared';
 import { ChevronRight, Plus, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -7,6 +6,7 @@ import { LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { EmptyState, linkCardClasses, LoadMore } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
+import { GroupBadge } from '../../components/ui/group-badge';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
 import { useCurrentUser } from '../auth/use-session';
@@ -41,20 +41,14 @@ export function GroupsPage() {
         </EmptyState>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {groups.items?.map((group) => (
           <li key={group.id}>
             <Link
               to={`/grupos/${group.id}`}
-              className={cx(linkCardClasses, 'flex items-center gap-4 p-4')}
+              className={cx(linkCardClasses, 'flex h-full items-center gap-4 p-4')}
             >
-              <span
-                aria-hidden
-                className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white"
-                style={{ backgroundColor: avatarColor(group.id) }}
-              >
-                {initials(group.name)}
-              </span>
+              <GroupBadge id={group.id} name={group.name} />
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-bold break-words">{group.name}</span>
                 <span className="block truncate text-sm text-muted">

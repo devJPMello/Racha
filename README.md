@@ -171,8 +171,9 @@ força bruta independente em 1.500 casos aleatórios.
 ## Aplicação web
 
 React 19, Vite, Tailwind, TanStack Query, React Hook Form, React Router e Recharts, sem
-biblioteca de componentes. Pensada primeiro para o celular, com as abas do grupo na base da tela,
-e tema claro e escuro conforme o sistema.
+biblioteca de componentes. Pensada primeiro para o celular, com as abas do grupo na base da tela;
+em telas largas, os grupos e as suas telas passam para uma barra lateral e o conteúdo se divide em
+colunas. Tema claro e escuro conforme o sistema.
 
 - **Sessão.** O access token fica só em memória e o refresh token em um cookie `httpOnly`.
   A renovação acontece uma de cada vez, inclusive entre abas

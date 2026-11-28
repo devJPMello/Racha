@@ -120,8 +120,8 @@ export function ProfilePage() {
   if (!user) return null;
 
   return (
-    <>
-      <header className="bg-hero flex items-center gap-4 rounded-3xl p-5 text-on-hero shadow-card">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[20rem_minmax(0,42rem)] xl:items-start xl:gap-6">
+      <header className="bg-hero flex items-center gap-4 rounded-3xl p-5 text-on-hero shadow-card xl:flex-col xl:py-8 xl:text-center">
         <Avatar id={user.id} name={user.name} size="lg" className="ring-4 ring-white/30" />
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold">Meu perfil</h1>
@@ -131,6 +131,6 @@ export function ProfilePage() {
       <Card className="!p-5">
         <ProfileForm user={user} />
       </Card>
-    </>
+    </div>
   );
 }
