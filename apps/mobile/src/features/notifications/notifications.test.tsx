@@ -91,7 +91,7 @@ describe('registro do aparelho', () => {
 
   it('abre no Expo Go, onde o push não existe', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    fakeNotifications.configure({ expoGo: true, token: new Error('Expo Go') });
+    fakeNotifications.configure({ expoGo: true });
 
     await open();
 

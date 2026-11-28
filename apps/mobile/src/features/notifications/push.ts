@@ -29,20 +29,8 @@ async function isAllowed(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
-async function pushToken(projectId: string): Promise<string | null> {
-  try {
-    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
-  } catch (error) {
-    console.warn('Não foi possível obter o token de notificação:', error);
-    return null;
-  }
-}
-
-/**
- * Pede a permissão e diz à API para onde enviar os avisos desta sessão. Lança se a API não puder
- * ser avisada, para tentar de novo depois.
- */
-export async function registerForPush(): Promise<PushStatus> {
+/** O endereço deste aparelho no serviço de push, depois de ter a permissão. */
+async function deviceToken(): Promise<{ token: string } | 'denied' | 'unavailable'> {
   if (Platform.OS === 'android') {
     // No Android 13+, o pedido de permissão só aparece depois de existir um canal.
     await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
@@ -53,15 +41,32 @@ export async function registerForPush(): Promise<PushStatus> {
   if (!(await isAllowed())) {
     return 'denied';
   }
-
   const projectId = easProjectId();
-  const token = projectId ? await pushToken(projectId) : null;
-  if (!token) {
+  if (!projectId) {
     return 'unavailable';
+  }
+  return { token: (await Notifications.getExpoPushTokenAsync({ projectId })).data };
+}
+
+/**
+ * Pede a permissão e diz à API para onde enviar os avisos desta sessão. Lança se a API não puder
+ * ser avisada, para tentar de novo depois.
+ */
+export async function registerForPush(): Promise<PushStatus> {
+  let device: Awaited<ReturnType<typeof deviceToken>>;
+  try {
+    device = await deviceToken();
+  } catch (error) {
+    // Falta o Firebase, ou o ambiente não tem push (o Expo Go recusa até criar o canal).
+    console.warn('Notificações indisponíveis nesta instalação:', error);
+    return 'unavailable';
+  }
+  if (typeof device === 'string') {
+    return device;
   }
 
   const body: RegisterDeviceInput = {
-    token,
+    token: device.token,
     platform: Platform.OS === 'ios' ? 'IOS' : 'ANDROID',
   };
   await api('/notifications/device', { method: 'PUT', body });

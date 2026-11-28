@@ -17,7 +17,7 @@ function createState() {
     answer: true,
     token: 'ExponentPushToken[teste]' as string | Error,
     response: null as Response | null,
-    /** O Expo Go do Android lança em tudo o que é push. */
+    /** O Expo Go do Android recusa o canal e lança ao observar o token. */
     expoGo: false,
   };
 }
@@ -41,7 +41,9 @@ export const module = {
   AndroidImportance: { HIGH: 6 },
   DEFAULT_ACTION_IDENTIFIER,
   setNotificationHandler: jest.fn(),
-  setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+  setNotificationChannelAsync: jest.fn(() =>
+    state.expoGo ? Promise.reject(new Error('canal recusado')) : Promise.resolve(null),
+  ),
   getPermissionsAsync: jest.fn(() => Promise.resolve({ ...state.permission })),
   requestPermissionsAsync: jest.fn(() => {
     state.permission = { granted: state.answer, canAskAgain: true };
