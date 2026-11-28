@@ -13,20 +13,23 @@ interface SerializedRequest {
   id: unknown;
   method: string;
   url: string;
-  remoteAddress?: string;
   headers: Record<string, unknown>;
+  /** A requisição original; o `ip` dela já considera os proxies configurados. */
+  raw?: { ip?: string };
 }
 
 /**
  * Escolhe o que entra no log, em vez de ocultar campo a campo: cabeçalhos carregam credenciais
  * (`Authorization`, `Cookie`) e até o link de convite (`Referer`).
  */
-export function serializeRequest({ id, method, url, remoteAddress, headers }: SerializedRequest) {
+export function serializeRequest({ id, method, url, headers, raw }: SerializedRequest) {
   return {
     id,
     method,
     url: redactUrl(url),
-    remoteAddress,
+    ip: raw?.ip,
+    // Mostra a cadeia de proxies, para conferir `TRUST_PROXY` no ambiente publicado.
+    forwardedFor: headers['x-forwarded-for'],
     userAgent: headers['user-agent'],
   };
 }

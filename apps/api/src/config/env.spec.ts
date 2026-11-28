@@ -12,6 +12,7 @@ describe('validateEnv', () => {
       DATABASE_URL,
       JWT_ACCESS_SECRET,
       WEB_URL: 'http://localhost:5173',
+      TRUST_PROXY: 0,
       PUSH_ENABLED: false,
       LOG_LEVEL: 'info',
     });
@@ -19,6 +20,21 @@ describe('validateEnv', () => {
 
   it('converte PORT para número', () => {
     expect(validateEnv({ ...required, PORT: '4000' }).PORT).toBe(4000);
+  });
+
+  it('usa o endereço informado pelo Render quando WEB_URL não é definida', () => {
+    const RENDER_EXTERNAL_URL = 'https://racha.onrender.com';
+
+    expect(validateEnv({ ...required, RENDER_EXTERNAL_URL }).WEB_URL).toBe(RENDER_EXTERNAL_URL);
+    expect(
+      validateEnv({ ...required, RENDER_EXTERNAL_URL, WEB_URL: 'https://racha.example' }).WEB_URL,
+    ).toBe('https://racha.example');
+  });
+
+  it('aceita apenas um número de proxies plausível', () => {
+    expect(validateEnv({ ...required, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
+    expect(() => validateEnv({ ...required, TRUST_PROXY: '-1' })).toThrow(/TRUST_PROXY/);
+    expect(() => validateEnv({ ...required, TRUST_PROXY: 'true' })).toThrow(/TRUST_PROXY/);
   });
 
   it('só liga as notificações quando pedido', () => {

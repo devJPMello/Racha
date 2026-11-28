@@ -20,9 +20,10 @@ describe('serializeRequest', () => {
       id: '1',
       method: 'POST',
       url: '/api/invites/token-secreto/accept',
-      remoteAddress: '::1',
+      raw: { ip: '203.0.113.7' },
       headers: {
         'user-agent': 'teste',
+        'x-forwarded-for': '203.0.113.7',
         authorization: 'Bearer token-secreto',
         cookie: 'racha_refresh=token-secreto',
         referer: 'http://localhost:5173/invite/token-secreto',
@@ -30,6 +31,6 @@ describe('serializeRequest', () => {
     });
 
     expect(JSON.stringify(logged)).not.toContain('token-secreto');
-    expect(logged).toMatchObject({ method: 'POST', userAgent: 'teste' });
+    expect(logged).toMatchObject({ method: 'POST', userAgent: 'teste', ip: '203.0.113.7' });
   });
 });
