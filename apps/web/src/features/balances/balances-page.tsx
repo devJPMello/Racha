@@ -1,4 +1,11 @@
-import { formatCents, type GroupBalances, type Transfer } from '@racha/shared';
+import {
+  canActOn,
+  formatCents,
+  type GroupBalances,
+  memberLabel,
+  type Transfer,
+  transferTitle,
+} from '@racha/shared';
 import { ArrowRight, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import { BalanceText } from '../../components/balance-text';
@@ -8,12 +15,10 @@ import { Button } from '../../components/ui/button';
 import { Card, EmptyState, SectionTitle } from '../../components/ui/card';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
-import { memberLabel } from '../groups/members';
 import { useGroup } from '../groups/use-group';
 import { useBalances } from './api';
 import { PaymentDialog } from './payment-dialog';
 import { SettlementHistory } from './settlement-history';
-import { canActOn, transferTitle } from './transfer-title';
 
 const balanceOf = (balances: GroupBalances, memberId: string) =>
   balances.members.find((member) => member.memberId === memberId)?.balanceCents ?? 0;

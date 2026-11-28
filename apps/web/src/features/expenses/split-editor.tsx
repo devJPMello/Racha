@@ -1,11 +1,16 @@
-import { formatCents, type SplitType, splitTypeSchema } from '@racha/shared';
+import {
+  type ExpenseFormValues,
+  formatCents,
+  previewSplit,
+  SPLIT_LABELS,
+  type SplitType,
+  splitTypeSchema,
+} from '@racha/shared';
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form';
 import { Avatar } from '../../components/ui/avatar';
 import { controlClasses } from '../../components/ui/field';
 import { MoneyField } from '../../components/ui/money-field';
 import { cx } from '../../lib/cx';
-import { SPLIT_LABELS } from '../../lib/labels';
-import { type ExpenseFormValues, previewSplit } from './expense-form';
 
 export interface Participant {
   id: string;

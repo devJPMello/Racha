@@ -1,4 +1,4 @@
-import type { Expense } from '@racha/shared';
+import type { Expense } from './expenses.js';
 import { describe, expect, it } from 'vitest';
 import {
   expenseFormSchema,
@@ -8,7 +8,7 @@ import {
   previewSplit,
   toExpenseInput,
   valuesFromExpense,
-} from './expense-form';
+} from './expense-form.js';
 
 const ids = ['ana', 'bia', 'caio'];
 

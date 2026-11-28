@@ -1,19 +1,14 @@
+import { z } from 'zod';
+import { expenseCategorySchema, splitTypeSchema } from './enums.js';
 import {
-  calculateSplit,
-  centsSchema,
   type CreateExpenseInput,
   createExpenseSchema,
   type Expense,
-  expenseCategorySchema,
   expenseDateSchema,
-  formatCents,
-  MAX_SHARES_PER_MEMBER,
-  type Split,
-  splitTypeSchema,
-  TOTAL_BASIS_POINTS,
-} from '@racha/shared';
-import { z } from 'zod';
-import { formatHundredths, parseHundredths } from '../../lib/decimal';
+} from './expenses.js';
+import { formatHundredths, parseHundredths } from './hundredths.js';
+import { centsSchema, formatCents } from './money.js';
+import { calculateSplit, MAX_SHARES_PER_MEMBER, type Split, TOTAL_BASIS_POINTS } from './split.js';
 
 /** O que cada pessoa tem no formulário. Cada tipo de divisão usa um dos campos. */
 const participantSchema = z.object({

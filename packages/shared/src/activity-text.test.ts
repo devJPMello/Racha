@@ -1,9 +1,27 @@
-import type { Activity } from '@racha/shared';
+import type { Activity } from './activity.js';
 import { describe, expect, it } from 'vitest';
-import { IDS, makeGroup } from '../../test/fixtures';
-import { describeActivity } from './describe-activity';
+import { describeActivity, groupByDay } from './activity-text.js';
+import type { Group } from './groups.js';
 
-const group = makeGroup();
+const IDS = { ana: 'ana', bia: 'bia' };
+const member = (id: string, name: string) => ({
+  id,
+  userId: id,
+  name,
+  role: 'MEMBER' as const,
+  joinedAt: '2026-01-01T00:00:00.000Z',
+  leftAt: null,
+  hasPixKey: false,
+});
+const group: Group = {
+  id: 'grupo',
+  name: 'Apê',
+  description: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  role: 'ADMIN',
+  myMemberId: IDS.ana,
+  members: [member(IDS.ana, 'Ana Souza'), member(IDS.bia, 'Bia Lima')],
+};
 
 /** Texto de um evento, com os espaços não separáveis do dinheiro normalizados. */
 function describeEvent(type: Activity['type'], metadata: object, actorId = IDS.bia) {
@@ -61,5 +79,16 @@ describe('describeActivity', () => {
     const metadata = { ...expense, previous: expense };
 
     expect(describeEvent('EXPENSE_UPDATED', metadata)[1]).toBe('R$ 100,00');
+  });
+});
+
+describe('groupByDay', () => {
+  it('junta os eventos seguidos do mesmo dia', () => {
+    const at = (id: string, day: number) =>
+      ({ id, createdAt: new Date(2026, 0, day, 12).toISOString() }) as Activity;
+
+    const days = groupByDay([at('c', 20), at('b', 20), at('a', 19)]);
+
+    expect(days.map((day) => day.items.map((item) => item.id))).toEqual([['c', 'b'], ['a']]);
   });
 });

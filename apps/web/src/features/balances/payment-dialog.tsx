@@ -1,4 +1,4 @@
-import { formatCents, type Group, type Transfer } from '@racha/shared';
+import { formatCents, type Group, type Transfer, transferTitle } from '@racha/shared';
 import { type FormEvent, useState } from 'react';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
@@ -9,7 +9,6 @@ import { errorMessage } from '../../lib/api/errors';
 import { useGroupMutation } from '../groups/api';
 import { createSettlement } from './api';
 import { PixSection } from './pix-section';
-import { transferTitle } from './transfer-title';
 
 interface PaymentDialogProps {
   group: Group;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPeriod, periodRange } from './period';
+import { isPeriod, periodRange } from './period.js';
 
 const empty = { from: '', to: '' };
 const range = (period: Parameters<typeof periodRange>[0], now: Date, custom = empty) =>

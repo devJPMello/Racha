@@ -1,7 +1,12 @@
-import type { CreateGroupInput, Group, GroupSummary, UpdateGroupInput } from '@racha/shared';
+import {
+  type CreateGroupInput,
+  type Group,
+  type GroupSummary,
+  queryKeys,
+  type UpdateGroupInput,
+} from '@racha/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
-import { queryKeys } from '../../lib/query-keys';
 import { usePagedQuery } from '../../lib/use-paged-query';
 
 export const useGroups = () => usePagedQuery<GroupSummary>(queryKeys.groupList(), '/groups');

@@ -1,6 +1,5 @@
-import { formatCents, type Group, type SpendingReport } from '@racha/shared';
+import { formatCents, type Group, memberLabel, type SpendingReport } from '@racha/shared';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { memberLabel } from '../groups/members';
 import { axisTicks } from './axis-ticks';
 import { ChartCard, ChartTooltip, INITIAL_WIDTH, SERIES, shortLabel } from './chart-parts';
 

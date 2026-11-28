@@ -1,4 +1,4 @@
-import { formatCents, type Group } from '@racha/shared';
+import { activeMembers, formatCents, type Group } from '@racha/shared';
 import {
   Activity,
   ChartColumn,
@@ -22,7 +22,6 @@ import { useBalances } from '../balances/api';
 import { updateGroup, useGroupMutation, useGroupQuery } from './api';
 import type { GroupContext } from './use-group';
 import { GroupForm } from './group-form';
-import { activeMembers } from './members';
 
 function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
   const update = useGroupMutation((input: { name: string; description: string | null }) =>

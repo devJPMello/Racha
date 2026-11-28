@@ -1,4 +1,12 @@
-import type { Activity, ActivityType, Group } from '@racha/shared';
+import {
+  type Activity,
+  type ActivityType,
+  describeActivity,
+  formatTime,
+  type Group,
+  groupByDay,
+  queryKeys,
+} from '@racha/shared';
 import {
   HandCoins,
   History,
@@ -18,11 +26,8 @@ import { LoadError } from '../../components/ui/alert';
 import { cardClasses, EmptyState, linkCardClasses, LoadMore } from '../../components/ui/card';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
-import { dayHeading, formatTime } from '../../lib/date';
-import { queryKeys } from '../../lib/query-keys';
 import { usePagedQuery } from '../../lib/use-paged-query';
 import { useGroup } from '../groups/use-group';
-import { describeActivity } from './describe-activity';
 
 const ICONS: Record<ActivityType, LucideIcon> = {
   GROUP_CREATED: Sparkles,
@@ -81,18 +86,6 @@ function Event({ group, activity }: { group: Group; activity: Activity }) {
   );
 }
 
-/** Junta os eventos seguidos do mesmo dia. */
-function byDay(items: Activity[]) {
-  const days: { heading: string; items: Activity[] }[] = [];
-  for (const item of items) {
-    const heading = dayHeading(item.createdAt);
-    const last = days.at(-1);
-    if (last?.heading === heading) last.items.push(item);
-    else days.push({ heading, items: [item] });
-  }
-  return days;
-}
-
 export function ActivityPage() {
   const group = useGroup();
   const activity = usePagedQuery<Activity>(
@@ -110,7 +103,7 @@ export function ActivityPage() {
         <EmptyState icon={History}>Nada aconteceu por aqui ainda.</EmptyState>
       )}
 
-      {byDay(activity.items ?? []).map((day) => (
+      {groupByDay(activity.items ?? []).map((day) => (
         <section key={day.heading} aria-label={day.heading} className="space-y-2">
           <h2 className="text-sm font-bold text-muted first-letter:uppercase">{day.heading}</h2>
           <ul className="space-y-2">

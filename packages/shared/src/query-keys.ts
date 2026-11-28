@@ -3,6 +3,8 @@
  * invalida de uma vez a lista, o grupo e os saldos, sem esquecer nenhum.
  */
 export const queryKeys = {
+  /** Registro do aparelho para notificações, só no app. */
+  pushRegistration: ['push-registration'] as const,
   groups: ['groups'] as const,
   groupList: () => ['groups', 'list'] as const,
   group: (groupId: string) => ['groups', groupId, 'detail'] as const,

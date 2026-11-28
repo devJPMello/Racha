@@ -1,4 +1,4 @@
-import type { Group, GroupMember } from '@racha/shared';
+import { type Group, type GroupMember } from './groups.js';
 
 /** Nome de um membro para exibição: "Você", ou o nome, indicando quem já saiu. */
 export function memberLabel(group: Group, memberId: string): string {

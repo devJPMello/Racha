@@ -1,4 +1,4 @@
-import type { InvitePreview } from '@racha/shared';
+import { type InvitePreview, queryKeys } from '@racha/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MailOpen } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -9,7 +9,6 @@ import { Card } from '../../components/ui/card';
 import { PageSpinner } from '../../components/ui/spinner';
 import { api } from '../../lib/api/client';
 import { errorMessage, RequestError } from '../../lib/api/errors';
-import { queryKeys } from '../../lib/query-keys';
 import { GuestFrame } from '../auth/auth-card';
 import { withReturnPath } from '../auth/redirect';
 import { useSession } from '../auth/use-session';

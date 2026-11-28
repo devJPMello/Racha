@@ -1,7 +1,11 @@
-import type { CreateExpenseInput, Expense, UpdateExpenseInput } from '@racha/shared';
+import {
+  type CreateExpenseInput,
+  type Expense,
+  queryKeys,
+  type UpdateExpenseInput,
+} from '@racha/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
-import { queryKeys } from '../../lib/query-keys';
 import { usePagedQuery } from '../../lib/use-paged-query';
 
 export const useExpenses = (groupId: string) =>

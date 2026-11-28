@@ -1,4 +1,4 @@
-import { PALETTE } from '@racha/shared';
+import { CHART_SERIES, PALETTE } from '@racha/shared';
 import { describe, expect, it } from 'vitest';
 import css from './index.css?raw';
 
@@ -21,5 +21,13 @@ describe('cores da web', () => {
     );
 
     expect(declared).toEqual(palette);
+  });
+
+  it.each([
+    ['claro', light!, CHART_SERIES.light],
+    ['escuro', dark!, CHART_SERIES.dark],
+  ])('no tema %s, usa as mesmas séries de gráfico', (_theme, block, [first, second]) => {
+    expect(block).toContain(`--chart-series-1: ${first};`);
+    expect(block).toContain(`--chart-series-2: ${second};`);
   });
 });

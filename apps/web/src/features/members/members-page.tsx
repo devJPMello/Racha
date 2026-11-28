@@ -1,4 +1,4 @@
-import type { GroupMember } from '@racha/shared';
+import { activeMembers, type GroupMember, queryKeys } from '@racha/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -8,9 +8,7 @@ import { Button } from '../../components/ui/button';
 import { Card, SectionTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { errorMessage } from '../../lib/api/errors';
-import { queryKeys } from '../../lib/query-keys';
 import { useGroupMutation } from '../groups/api';
-import { activeMembers } from '../groups/members';
 import { useGroup } from '../groups/use-group';
 import { changeRole, leaveGroup, removeMember } from './api';
 import { InviteSection } from './invite-section';

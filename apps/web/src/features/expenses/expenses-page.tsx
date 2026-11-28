@@ -1,4 +1,11 @@
-import { CATEGORY_LABELS, type Expense, formatCents, formatDay, type Group } from '@racha/shared';
+import {
+  CATEGORY_LABELS,
+  type Expense,
+  formatCents,
+  formatDay,
+  type Group,
+  memberLabel,
+} from '@racha/shared';
 import { Plus, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router';
 import { LoadError } from '../../components/ui/alert';
@@ -7,7 +14,6 @@ import { CategoryIcon } from '../../components/ui/category-icon';
 import { EmptyState, linkCardClasses, LoadMore } from '../../components/ui/card';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
-import { memberLabel } from '../groups/members';
 import { useGroup } from '../groups/use-group';
 import { useExpenses } from './api';
 

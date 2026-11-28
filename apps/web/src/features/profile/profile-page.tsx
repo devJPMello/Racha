@@ -1,5 +1,15 @@
+import {
+  MAX_PIX_CITY_LENGTH,
+  PIX_KEY_LABELS,
+  type PixKeyType,
+  pixKeyTypeSchema,
+  profileFormSchema,
+  queryKeys,
+  toProfileUpdate,
+  type User,
+  valuesFromUser,
+} from '@racha/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MAX_PIX_CITY_LENGTH, pixKeyTypeSchema, type PixKeyType, type User } from '@racha/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -11,10 +21,7 @@ import { SelectField, TextField } from '../../components/ui/field';
 import { api } from '../../lib/api/client';
 import { session } from '../../lib/api/session';
 import { showRequestError } from '../../lib/form-errors';
-import { PIX_KEY_LABELS } from '../../lib/labels';
-import { queryKeys } from '../../lib/query-keys';
 import { useCurrentUser } from '../auth/use-session';
-import { profileFormSchema, toProfileUpdate, valuesFromUser } from './profile-form';
 
 const KEY_EXAMPLES: Record<PixKeyType, string> = {
   CPF: '000.000.000-00',

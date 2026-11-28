@@ -1,5 +1,6 @@
-import type { Group, Transfer } from '@racha/shared';
-import { memberLabel } from '../groups/members';
+import { type Transfer } from './balances.js';
+import { type Group } from './groups.js';
+import { memberLabel } from './members.js';
 
 /** `Você paga Bia Lima`, `Bia Lima paga você`, `Caio paga Bia`. */
 export function transferTitle(group: Group, { fromMemberId, toMemberId }: Transfer): string {

@@ -47,6 +47,12 @@ export const PALETTE = {
 
 export type ColorName = keyof typeof PALETTE.light;
 
+/** Séries dos gráficos, validadas para daltonismo e contraste sobre os cartões de cada tema. */
+export const CHART_SERIES = {
+  light: ['#2a78d6', '#eb6834'],
+  dark: ['#3987e5', '#d95926'],
+} as const;
+
 interface Tint {
   /** Cor do ícone. */
   ink: string;

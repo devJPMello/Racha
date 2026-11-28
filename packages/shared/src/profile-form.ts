@@ -1,12 +1,12 @@
+import { z } from 'zod';
+import { pixKeyTypeSchema } from './enums.js';
 import {
   MAX_PIX_CITY_LENGTH,
   pixInputSchema,
-  pixKeyTypeSchema,
   type UpdateProfileInput,
   type User,
   userNameSchema,
-} from '@racha/shared';
-import { z } from 'zod';
+} from './users.js';
 
 const fields = z.object({
   name: userNameSchema,

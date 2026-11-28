@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatHundredths, parseHundredths } from './decimal';
+import { formatHundredths, parseHundredths } from './hundredths.js';
 
 describe('números com duas casas', () => {
   it.each([

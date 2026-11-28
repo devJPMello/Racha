@@ -1,5 +1,10 @@
+import {
+  CATEGORY_LABELS,
+  expenseCategorySchema,
+  expenseFormSchema,
+  type ExpenseFormValues,
+} from '@racha/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CATEGORY_LABELS, expenseCategorySchema } from '@racha/shared';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
@@ -7,7 +12,6 @@ import { CategoryIcon } from '../../components/ui/category-icon';
 import { SelectField, TextField } from '../../components/ui/field';
 import { MoneyField } from '../../components/ui/money-field';
 import { showRequestError } from '../../lib/form-errors';
-import { expenseFormSchema, type ExpenseFormValues } from './expense-form';
 import { type Participant, SplitEditor } from './split-editor';
 
 interface ExpenseFormViewProps {

@@ -1,4 +1,4 @@
-import { type CreatedInvite, INVITE_TTL_DAYS } from '@racha/shared';
+import { type CreatedInvite, formatInstant, INVITE_TTL_DAYS } from '@racha/shared';
 import { Link2, Share2 } from 'lucide-react';
 import { CopyButton } from '../../components/copy-button';
 import { Alert, LoadError } from '../../components/ui/alert';
@@ -7,7 +7,6 @@ import { Card, SectionTitle } from '../../components/ui/card';
 import { controlClasses } from '../../components/ui/field';
 import { PageSpinner } from '../../components/ui/spinner';
 import { errorMessage } from '../../lib/api/errors';
-import { formatInstant } from '../../lib/date';
 import { useGroupMutation } from '../groups/api';
 import { useGroup } from '../groups/use-group';
 import { createInvite, revokeInvite, useInvites } from './api';

@@ -1,13 +1,13 @@
-import type {
-  AcceptedInvite,
-  CreatedInvite,
-  GroupMember,
-  GroupRole,
-  InviteList,
+import {
+  type AcceptedInvite,
+  type CreatedInvite,
+  type GroupMember,
+  type GroupRole,
+  type InviteList,
+  queryKeys,
 } from '@racha/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
-import { queryKeys } from '../../lib/query-keys';
 
 export const useInvites = (groupId: string) =>
   useQuery({

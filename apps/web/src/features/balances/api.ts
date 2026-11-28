@@ -1,7 +1,11 @@
-import type { CreateSettlementInput, GroupBalances, Settlement } from '@racha/shared';
+import {
+  type CreateSettlementInput,
+  type GroupBalances,
+  queryKeys,
+  type Settlement,
+} from '@racha/shared';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
-import { queryKeys } from '../../lib/query-keys';
 import { usePagedQuery } from '../../lib/use-paged-query';
 
 export const useBalances = (groupId: string) =>

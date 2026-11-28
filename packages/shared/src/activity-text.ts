@@ -1,5 +1,8 @@
-import { type Activity, type ExpenseChange, formatCents, type Group } from '@racha/shared';
-import { memberLabel } from '../groups/members';
+import { type Activity, type ExpenseChange } from './activity.js';
+import { type Group } from './groups.js';
+import { memberLabel } from './members.js';
+import { dayHeading } from './day.js';
+import { formatCents } from './money.js';
 
 export interface ActivityText {
   /** A frase principal. */
@@ -17,6 +20,10 @@ const CHANGE_LABELS: Record<ExpenseChange, string> = {
   split: 'divisão',
 };
 
+/** `a`, `a e b`, `a, b e c`. O motor JavaScript do app não tem `Intl.ListFormat`. */
+const list = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} e ${items.at(-1)}` : items.join('');
+
 type Updated = Extract<Activity, { type: 'EXPENSE_UPDATED' }>['metadata'];
 
 /** Mostra o antes e o depois do nome e do valor; do resto, diz que mudou. */
@@ -32,7 +39,7 @@ function describeUpdate({ description, amountCents, previous, changes }: Updated
     .filter((change) => change !== 'amount' && change !== 'description')
     .map((change) => CHANGE_LABELS[change]);
   if (others.length > 0) {
-    parts.push(`mudou ${new Intl.ListFormat('pt-BR').format(others)}`);
+    parts.push(`mudou ${list(others)}`);
   }
   return parts.join(' · ') || formatCents(amountCents);
 }
@@ -82,4 +89,16 @@ export function describeActivity(activity: Activity, group: Group): ActivityText
       };
     }
   }
+}
+
+/** Junta os eventos seguidos do mesmo dia. */
+export function groupByDay(items: Activity[]) {
+  const days: { heading: string; items: Activity[] }[] = [];
+  for (const item of items) {
+    const heading = dayHeading(item.createdAt);
+    const last = days.at(-1);
+    if (last?.heading === heading) last.items.push(item);
+    else days.push({ heading, items: [item] });
+  }
+  return days;
 }

@@ -1,4 +1,10 @@
-import type { Group, PixCharge, Transfer } from '@racha/shared';
+import {
+  type Group,
+  PIX_KEY_LABELS,
+  type PixCharge,
+  queryKeys,
+  type Transfer,
+} from '@racha/shared';
 import { useQuery } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
 import { CopyButton } from '../../components/copy-button';
@@ -8,8 +14,6 @@ import { PageSpinner } from '../../components/ui/spinner';
 import { api } from '../../lib/api/client';
 import { RequestError } from '../../lib/api/errors';
 import { cx } from '../../lib/cx';
-import { PIX_KEY_LABELS } from '../../lib/labels';
-import { queryKeys } from '../../lib/query-keys';
 import { useDebouncedValue } from '../../lib/use-debounced-value';
 
 interface PixSectionProps {
