@@ -17,6 +17,8 @@ function createState() {
     answer: true,
     token: 'ExponentPushToken[teste]' as string | Error,
     response: null as Response | null,
+    /** O Expo Go do Android lança em tudo o que é push. */
+    expoGo: false,
   };
 }
 
@@ -51,7 +53,10 @@ export const module = {
       : Promise.resolve({ data: state.token }),
   ),
   addNotificationReceivedListener: subscribe(received),
-  addPushTokenListener: subscribe(rotated),
+  addPushTokenListener: (listener: Listener) => {
+    if (state.expoGo) throw new Error('Push indisponível no Expo Go');
+    return subscribe(rotated)(listener);
+  },
   useLastNotificationResponse: () =>
     useSyncExternalStore(
       (listener) => {

@@ -89,6 +89,15 @@ describe('registro do aparelho', () => {
     expect(registrations()).toEqual([]);
   });
 
+  it('abre no Expo Go, onde o push não existe', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    fakeNotifications.configure({ expoGo: true, token: new Error('Expo Go') });
+
+    await open();
+
+    expect(await screen.findByText(/não recebe notificações/)).toBeOnTheScreen();
+  });
+
   it('não pede token sem um projeto da Expo', async () => {
     jest.spyOn(config, 'easProjectId').mockReturnValue(undefined);
 

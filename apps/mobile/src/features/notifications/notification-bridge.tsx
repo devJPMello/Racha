@@ -26,6 +26,16 @@ function destination(data: NotificationData): Href {
     : { pathname: '/groups/[groupId]', params: { groupId: data.groupId } };
 }
 
+/** O sistema pode trocar o token do aparelho a qualquer momento. */
+function onTokenRotation(listener: () => void) {
+  try {
+    return Notifications.addPushTokenListener(listener);
+  } catch {
+    // No Expo Go do Android não há push, e até a inscrição lança.
+    return undefined;
+  }
+}
+
 /** Liga as notificações ao app enquanto há alguém dentro. Não desenha nada. */
 export function NotificationBridge() {
   const router = useRouter();
@@ -37,13 +47,12 @@ export function NotificationBridge() {
     const received = Notifications.addNotificationReceivedListener(() => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.groups });
     });
-    // O sistema pode trocar o token do aparelho a qualquer momento.
-    const rotated = Notifications.addPushTokenListener(() => {
+    const rotated = onTokenRotation(() => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.pushRegistration });
     });
     return () => {
       received.remove();
-      rotated.remove();
+      rotated?.remove();
     };
   }, [queryClient]);
 
