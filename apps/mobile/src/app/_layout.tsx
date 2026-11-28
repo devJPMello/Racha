@@ -31,6 +31,9 @@ function Navigator() {
     >
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="index" options={{ title: 'Grupos' }} />
+        <Stack.Screen name="groups/[groupId]/index" options={{ title: 'Grupo' }} />
+        <Stack.Screen name="groups/[groupId]/new-expense" options={{ title: 'Nova despesa' }} />
+        <Stack.Screen name="groups/[groupId]/expenses/[expenseId]" options={{ title: 'Despesa' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

@@ -1,7 +1,7 @@
 import { act, screen } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { apiError, fakeApi, ok } from '../../test/fake-api';
-import { authSession, signedIn, storedToken } from '../../test/fixtures';
+import { authSession, page, signedIn, storedToken } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 
 async function fillCredentials() {
@@ -23,11 +23,14 @@ describe('entrar', () => {
 
   it('entra, guarda o refresh token no cofre e mostra o app', async () => {
     fakeApi.on('POST /auth/login', ok(authSession()));
+    fakeApi.on('GET /groups', ok(page([])));
     const { user } = await fillCredentials();
 
     await user.press(signInButton());
 
-    expect(await screen.findByText('Olá, Ana Souza')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.'),
+    ).toBeOnTheScreen();
     expect(fakeApi.calls[0]!.body).toEqual({
       email: 'ana@example.com',
       password: 'senha-de-teste',
@@ -61,7 +64,9 @@ describe('sessão guardada', () => {
 
     await renderApp();
 
-    expect(await screen.findByText('Olá, Ana Souza')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.'),
+    ).toBeOnTheScreen();
     expect(fakeApi.calls[0]!.body).toEqual({ refreshToken: 'refresh-0' });
     expect(await storedToken()).toBe('refresh-1');
   });
@@ -86,7 +91,9 @@ describe('sessão guardada', () => {
     fakeApi.on('POST /auth/refresh', ok(authSession()));
     await user.press(screen.getByRole('button', { name: 'Tentar de novo' }));
 
-    expect(await screen.findByText('Olá, Ana Souza')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.'),
+    ).toBeOnTheScreen();
   });
 });
 
@@ -94,7 +101,7 @@ describe('sair', () => {
   async function open() {
     await signedIn();
     const rendered = await renderApp();
-    await screen.findByText('Olá, Ana Souza');
+    await screen.findByText('Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.');
     return rendered;
   }
 
@@ -124,7 +131,9 @@ describe('sair', () => {
       'Não foi possível sair',
       expect.stringContaining('Sem conexão'),
     );
-    expect(screen.getByText('Olá, Ana Souza')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.'),
+    ).toBeOnTheScreen();
     expect(await storedToken()).toBe('refresh-1');
   });
 });

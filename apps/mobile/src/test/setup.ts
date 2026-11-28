@@ -12,6 +12,14 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// Também é um módulo nativo. Uma sequência basta para os testes.
+jest.mock('expo-crypto', () => {
+  let count = 0;
+  return {
+    randomUUID: () => `00000000-0000-4000-8000-${String(++count).padStart(12, '0')}`,
+  };
+});
+
 beforeEach(async () => {
   session.reset();
   const SecureStore = jest.requireMock<typeof import('expo-secure-store')>('expo-secure-store');
