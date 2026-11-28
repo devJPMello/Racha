@@ -21,4 +21,5 @@ export * from './request-error.js';
 export * from './settlements.js';
 export * from './spending.js';
 export * from './split.js';
+export * from './theme.js';
 export * from './users.js';
