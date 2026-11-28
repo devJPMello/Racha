@@ -3,7 +3,7 @@ import { act, screen, waitFor } from 'expo-router/testing-library';
 import * as config from '../../lib/config';
 import { apiError, fakeApi, ok } from '../../test/fake-api';
 import { fakeNotifications, module as notifications } from '../../test/fake-notifications';
-import { expense, IDS, serveGroup, signedIn } from '../../test/fixtures';
+import { expense, IDS, page, serveGroup, signedIn } from '../../test/fixtures';
 import { renderApp } from '../../test/render';
 
 const DEVICE = 'PUT /notifications/device';
@@ -12,7 +12,7 @@ const registrations = () =>
 
 async function open(path = '/') {
   const rendered = await renderApp(path);
-  await screen.findByText(/Nenhum grupo ainda|Mercado|Divisão/);
+  await screen.findByText(/Meus grupos|Mercado|Divisão|Salvar/);
   return rendered;
 }
 
@@ -124,7 +124,7 @@ describe('registro do aparelho', () => {
     await open();
 
     await waitFor(() => expect(registrations()).toHaveLength(1));
-    expect(screen.getByText(/Nenhum grupo ainda/)).toBeOnTheScreen();
+    expect(screen.getByText(/Meus grupos/)).toBeOnTheScreen();
   });
 });
 
@@ -151,13 +151,14 @@ describe('toque na notificação', () => {
     expect(screen).toHavePathname(expensePath);
   });
 
-  it('abre o grupo de um pagamento registrado', async () => {
+  it('abre os saldos do grupo de um pagamento registrado', async () => {
+    fakeApi.on(`GET /groups/${IDS.group}/settlements`, ok(page([])));
     await open();
 
     await act(() => fakeNotifications.tap({ type: 'SETTLEMENT_CREATED', groupId: IDS.group }));
 
-    expect(await screen.findByText('Seu saldo')).toBeOnTheScreen();
-    expect(screen).toHavePathname(`/groups/${IDS.group}`);
+    expect(await screen.findByText('Pagamentos registrados')).toBeOnTheScreen();
+    expect(screen).toHavePathname(`/groups/${IDS.group}/balances`);
   });
 
   it('funciona quando o toque abriu o app', async () => {
@@ -188,7 +189,7 @@ describe('aviso recebido com o app aberto', () => {
   it('atualiza o que está na tela', async () => {
     serveGroup([]);
     await renderApp(`/groups/${IDS.group}`);
-    await screen.findByText('Nenhuma despesa ainda.');
+    await screen.findByText('Nenhuma despesa ainda. Lance a primeira.');
 
     serveGroup([expense]);
     await act(() => fakeNotifications.receive());
@@ -200,12 +201,13 @@ describe('aviso recebido com o app aberto', () => {
 describe('sair', () => {
   it('apaga os avisos de quem saiu', async () => {
     fakeApi.on('POST /auth/logout', ok());
-    const { user } = await open();
+    const { user } = await renderApp('/profile');
+    await screen.findByLabelText('Nome');
     notifications.dismissAllNotificationsAsync.mockClear();
 
-    await user.press(screen.getByRole('button', { name: 'Sair' }));
+    await user.press(screen.getByRole('button', { name: 'Sair da conta' }));
 
-    await screen.findByLabelText('E-mail');
+    await screen.findByRole('button', { name: 'Entrar' });
     expect(notifications.dismissAllNotificationsAsync).toHaveBeenCalled();
   });
 });

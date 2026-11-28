@@ -1,38 +1,24 @@
+import { type ColorName, PALETTE } from '@racha/shared';
 import { useColorScheme } from 'react-native';
 
-// As mesmas cores da web (escalas slate e emerald).
-const light = {
-  background: '#f8fafc',
-  surface: '#ffffff',
-  border: '#cbd5e1',
-  text: '#0f172a',
-  muted: '#475569',
-  primary: '#047857',
-  onPrimary: '#ffffff',
-  positive: '#047857',
-  danger: '#b91c1c',
-};
+export type Theme = Record<ColorName, string> & { scheme: 'light' | 'dark' };
 
-export type Theme = typeof light;
-
-const dark: Theme = {
-  background: '#020617',
-  surface: '#0f172a',
-  border: '#334155',
-  text: '#f1f5f9',
-  muted: '#94a3b8',
-  primary: '#34d399',
-  onPrimary: '#022c22',
-  positive: '#34d399',
-  danger: '#f87171',
-};
-
-/** Segue o tema claro ou escuro do aparelho. */
+/** As cores da identidade compartilhada com a web, seguindo o tema do aparelho. */
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  return { ...PALETTE[scheme], scheme };
 }
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
-export const radius = 10;
+export const radius = { sm: 10, md: 14, lg: 20, xl: 28, full: 999 } as const;
 /** Altura mínima de qualquer alvo de toque. */
 export const TOUCH_TARGET = 48;
+
+/** No Android, cada peso é um arquivo de fonte próprio; `fontWeight` não os escolhe. */
+export const fonts = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
+} as const;

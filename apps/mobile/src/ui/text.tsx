@@ -1,28 +1,38 @@
+import type { ColorName } from '@racha/shared';
 import { StyleSheet, Text, type TextProps } from 'react-native';
-import { type Theme, useTheme } from './theme';
+import { fonts, useTheme } from './theme';
 
 interface AppTextProps extends TextProps {
-  variant?: 'title' | 'heading' | 'body' | 'caption';
-  color?: keyof Theme;
+  variant?: 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption';
+  weight?: keyof typeof fonts;
+  color?: ColorName;
 }
 
-/** Todo texto do app passa por aqui, para acompanhar o tema. */
-export function AppText({ variant = 'body', color, style, ...props }: AppTextProps) {
+/** Todo texto do app passa por aqui, para acompanhar o tema e a fonte. */
+export function AppText({ variant = 'body', weight, color, style, ...props }: AppTextProps) {
   const theme = useTheme();
   const tone = color ?? (variant === 'caption' ? 'muted' : 'text');
+  const isHeader = variant === 'title' || variant === 'heading';
 
   return (
     <Text
-      accessibilityRole={variant === 'title' || variant === 'heading' ? 'header' : undefined}
-      style={[styles[variant], { color: theme[tone] }, style]}
+      accessibilityRole={isHeader ? 'header' : undefined}
+      style={[
+        styles[variant],
+        weight && { fontFamily: fonts[weight] },
+        { color: theme[tone] },
+        style,
+      ]}
       {...props}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '700' },
-  heading: { fontSize: 18, fontWeight: '600' },
-  body: { fontSize: 16 },
-  caption: { fontSize: 14 },
+  display: { fontFamily: fonts.extrabold, fontSize: 36, letterSpacing: -0.5 },
+  title: { fontFamily: fonts.extrabold, fontSize: 26, letterSpacing: -0.3 },
+  heading: { fontFamily: fonts.bold, fontSize: 17 },
+  body: { fontFamily: fonts.regular, fontSize: 16 },
+  label: { fontFamily: fonts.semibold, fontSize: 14 },
+  caption: { fontFamily: fonts.regular, fontSize: 13.5 },
 });

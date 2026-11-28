@@ -1,9 +1,8 @@
-import { type NotificationData, notificationDataSchema } from '@racha/shared';
+import { type NotificationData, notificationDataSchema, queryKeys } from '@racha/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type Href, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
-import { queryKeys } from '../../lib/query-keys';
 import { usePushRegistration } from './use-push-registration';
 
 // Com o app aberto, o aviso aparece do mesmo jeito, sem som.
@@ -23,7 +22,7 @@ function destination(data: NotificationData): Href {
         pathname: '/groups/[groupId]/expenses/[expenseId]',
         params: { groupId: data.groupId, expenseId: data.expenseId },
       }
-    : { pathname: '/groups/[groupId]', params: { groupId: data.groupId } };
+    : { pathname: '/groups/[groupId]/balances', params: { groupId: data.groupId } };
 }
 
 /** O sistema pode trocar o token do aparelho a qualquer momento. */

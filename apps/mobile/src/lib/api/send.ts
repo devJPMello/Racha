@@ -2,7 +2,7 @@ import { errorFromResponse, networkError, RequestError } from '@racha/shared';
 import { API_URL } from '../config';
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   query?: Record<string, string | number | undefined>;
   signal?: AbortSignal;

@@ -1,4 +1,10 @@
-import { type AuthSession, type LoginInput, RequestError, type User } from '@racha/shared';
+import {
+  type AuthSession,
+  type LoginInput,
+  type RegisterInput,
+  RequestError,
+  type User,
+} from '@racha/shared';
 import { send } from './send';
 import { secureTokenStore, type TokenStore } from './token-store';
 
@@ -44,8 +50,22 @@ export class Session {
     }
   }
 
-  async signIn(credentials: LoginInput): Promise<void> {
-    const auth = await send<AuthSession>('/auth/login', { method: 'POST', body: credentials });
+  signIn(credentials: LoginInput): Promise<void> {
+    return this.start('/auth/login', credentials);
+  }
+
+  /** Cria a conta e já entra nela. */
+  register(account: RegisterInput): Promise<void> {
+    return this.start('/auth/register', account);
+  }
+
+  /** Depois de editar o perfil. */
+  setUser(user: User): void {
+    if (this.state.status === 'authenticated') this.setState({ status: 'authenticated', user });
+  }
+
+  private async start(path: string, body: LoginInput | RegisterInput): Promise<void> {
+    const auth = await send<AuthSession>(path, { method: 'POST', body });
     await this.exclusive(() => this.apply(auth));
   }
 

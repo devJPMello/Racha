@@ -1,5 +1,5 @@
+import { queryKeys } from '@racha/shared';
 import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '../../lib/query-keys';
 import { registerForPush } from './push';
 
 /**

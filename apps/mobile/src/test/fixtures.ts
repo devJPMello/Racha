@@ -1,5 +1,7 @@
 import type { AuthSession, Expense, Group, GroupBalances, User } from '@racha/shared';
 import * as SecureStore from 'expo-secure-store';
+import { act } from 'expo-router/testing-library';
+import { Alert } from 'react-native';
 import { fakeApi, ok } from './fake-api';
 
 export const user: User = {
@@ -105,4 +107,19 @@ export function serveGroup(expenses: Expense[] = [expense]): void {
   fakeApi.on(`GET /groups/${IDS.group}`, ok(group));
   fakeApi.on(`GET /groups/${IDS.group}/balances`, ok(balances));
   fakeApi.on(`GET /groups/${IDS.group}/expenses`, ok(page(expenses)));
+}
+
+/** `formatCents` separa o "R$" com um espaço que não quebra linha. */
+export const money = (text: string) => new RegExp(text.replace('$', '\\$').replace(/ /g, '\\s'));
+
+/** Toca em um botão do último diálogo aberto com `Alert.alert`. */
+export async function confirmAlert(
+  alert: jest.SpiedFunction<typeof Alert.alert>,
+  label: string,
+): Promise<void> {
+  const button = alert.mock.calls.at(-1)?.[2]?.find((item) => item.text === label);
+  expect(button).toBeDefined();
+  await act(() => {
+    button!.onPress?.();
+  });
 }

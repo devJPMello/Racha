@@ -1,4 +1,5 @@
 import { errorMessage } from '@racha/shared';
+import { LogOut } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { session } from '../../lib/api/session';
@@ -17,5 +18,13 @@ export function SignOutButton() {
     }
   };
 
-  return <Button title="Sair" variant="secondary" busy={busy} onPress={() => void signOut()} />;
+  return (
+    <Button
+      title="Sair da conta"
+      variant="danger"
+      icon={LogOut}
+      busy={busy}
+      onPress={() => void signOut()}
+    />
+  );
 }

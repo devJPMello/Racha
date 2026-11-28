@@ -1,3 +1,4 @@
+import { forgetInvite } from '../features/members/pending-invite';
 import { forgetPermissionRequest } from '../features/notifications/push';
 import { session } from '../lib/api/session';
 import { fakeApi } from './fake-api';
@@ -22,6 +23,27 @@ jest.mock('expo-crypto', () => {
   };
 });
 
+// As fontes são carregadas pelo sistema; nos testes, já estão prontas.
+jest.mock('expo-font', () => ({
+  ...jest.requireActual<typeof import('expo-font')>('expo-font'),
+  useFonts: () => [true, null],
+}));
+
+jest.mock('expo-clipboard', () => {
+  let content = '';
+  return {
+    getStringAsync: () => Promise.resolve(content),
+    setStringAsync: (text: string) => {
+      content = text;
+      return Promise.resolve(true);
+    },
+  };
+});
+
+jest.mock('@react-native-community/datetimepicker', () =>
+  jest.requireActual<typeof import('./fake-date-picker')>('./fake-date-picker'),
+);
+
 jest.mock(
   'expo-notifications',
   () => jest.requireActual<typeof import('./fake-notifications')>('./fake-notifications').module,
@@ -41,4 +63,5 @@ afterEach(() => {
   jest.restoreAllMocks();
   jest.clearAllMocks();
   forgetPermissionRequest();
+  forgetInvite();
 });

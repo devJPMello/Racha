@@ -1,19 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { errorMessage, type LoginInput, loginSchema } from '@racha/shared';
+import { useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { session } from '../../lib/api/session';
 import { Button } from '../../ui/button';
-import { ErrorNotice } from '../../ui/feedback';
-import { FormScreen } from '../../ui/screen';
-import { AppText } from '../../ui/text';
+import { Notice } from '../../ui/feedback';
 import { TextField, type TextInputHandle } from '../../ui/text-field';
-import { spacing } from '../../ui/theme';
+import { AuthFrame } from './auth-frame';
 
 export function SignInScreen() {
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
   const password = useRef<TextInputHandle>(null);
   const { control, handleSubmit, formState, setError } = useForm({
     resolver: zodResolver(loginSchema),
@@ -29,12 +26,7 @@ export function SignInScreen() {
   });
 
   return (
-    <FormScreen>
-      <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>
-        <AppText variant="title">Racha</AppText>
-        <AppText variant="caption">Contas divididas, sem planilha.</AppText>
-      </View>
-
+    <AuthFrame title="Entrar">
       <Controller
         control={control}
         name="email"
@@ -75,16 +67,9 @@ export function SignInScreen() {
         )}
       />
 
-      {formState.errors.root?.message && <ErrorNotice message={formState.errors.root.message} />}
+      {formState.errors.root?.message && <Notice message={formState.errors.root.message} />}
       <Button title="Entrar" busy={formState.isSubmitting} onPress={() => void submit()} />
-      <AppText variant="caption" style={styles.hint}>
-        Ainda não tem conta? Crie pela versão web.
-      </AppText>
-    </FormScreen>
+      <Button title="Criar uma conta" variant="ghost" onPress={() => router.push('/sign-up')} />
+    </AuthFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { gap: spacing.xs },
-  hint: { textAlign: 'center' },
-});

@@ -1,17 +1,91 @@
+import type { GroupSummary } from '@racha/shared';
 import { useRouter } from 'expo-router';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ChevronRight, Link2, Plus, UsersRound } from 'lucide-react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '../../ui/avatar';
+import { Button } from '../../ui/button';
 import { PressableCard } from '../../ui/card';
-import { LoadError, Loading } from '../../ui/feedback';
+import { EmptyState, LoadError, Loading } from '../../ui/feedback';
+import { Logo } from '../../ui/logo';
 import { AppText } from '../../ui/text';
 import { spacing, useTheme } from '../../ui/theme';
-import { SignOutButton } from '../auth/sign-out-button';
+import { useCurrentUser } from '../auth/use-session';
 import { PushNotice } from '../notifications/push-notice';
 import { useGroups } from './api';
 import { BalanceText } from './balance-text';
 
-export function GroupsScreen() {
+function Header() {
   const router = useRouter();
+  const user = useCurrentUser();
+
+  return (
+    <View style={styles.header}>
+      <View style={styles.top}>
+        <View style={styles.brand}>
+          <Logo size={36} />
+          <AppText variant="heading">Racha</AppText>
+        </View>
+        {user && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Meu perfil"
+            hitSlop={spacing.sm}
+            onPress={() => router.push('/profile')}
+          >
+            <Avatar id={user.id} name={user.name} />
+          </Pressable>
+        )}
+      </View>
+      {user && (
+        <View>
+          <AppText color="muted">Olá, {user.name.split(' ')[0]} 👋</AppText>
+          <AppText variant="title">Meus grupos</AppText>
+        </View>
+      )}
+      <View style={styles.actions}>
+        <Button
+          title="Novo grupo"
+          icon={Plus}
+          onPress={() => router.push('/new-group')}
+          style={styles.action}
+        />
+        <Button
+          title="Tenho um convite"
+          icon={Link2}
+          variant="secondary"
+          onPress={() => router.push('/join')}
+          style={styles.action}
+        />
+      </View>
+      <PushNotice />
+    </View>
+  );
+}
+
+function GroupRow({ group }: { group: GroupSummary }) {
+  const router = useRouter();
+  const theme = useTheme();
+
+  return (
+    <PressableCard
+      style={styles.row}
+      onPress={() => router.push({ pathname: '/groups/[groupId]', params: { groupId: group.id } })}
+    >
+      <Avatar id={group.id} name={group.name} square />
+      <View style={styles.info}>
+        <AppText variant="heading">{group.name}</AppText>
+        <AppText variant="caption">
+          {group.memberCount} {group.memberCount === 1 ? 'pessoa' : 'pessoas'}
+        </AppText>
+        <BalanceText cents={group.myBalanceCents} mine />
+      </View>
+      <ChevronRight size={20} color={theme.muted} />
+    </PressableCard>
+  );
+}
+
+export function GroupsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const groups = useGroups();
@@ -25,7 +99,10 @@ export function GroupsScreen() {
     <FlatList
       data={groups.items}
       keyExtractor={(group) => group.id}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xl },
+      ]}
       onEndReached={groups.loadMore}
       refreshControl={
         <RefreshControl
@@ -33,38 +110,28 @@ export function GroupsScreen() {
           onRefresh={() => void groups.refetch()}
           tintColor={theme.primary}
           colors={[theme.primary]}
+          progressViewOffset={insets.top}
         />
       }
-      ListHeaderComponent={<PushNotice />}
+      ListHeaderComponent={<Header />}
       ListEmptyComponent={
-        <AppText color="muted" style={styles.empty}>
-          Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.
-        </AppText>
+        <EmptyState
+          icon={UsersRound}
+          message="Você ainda não participa de nenhum grupo. Crie um ou entre com um convite."
+        />
       }
-      ListFooterComponent={
-        <View style={styles.footer}>
-          <SignOutButton />
-        </View>
-      }
-      renderItem={({ item }) => (
-        <PressableCard
-          onPress={() =>
-            router.push({ pathname: '/groups/[groupId]', params: { groupId: item.id } })
-          }
-        >
-          <AppText variant="heading">{item.name}</AppText>
-          <AppText variant="caption">
-            {item.memberCount} {item.memberCount === 1 ? 'pessoa' : 'pessoas'}
-          </AppText>
-          <BalanceText cents={item.myBalanceCents} />
-        </PressableCard>
-      )}
+      renderItem={({ item }) => <GroupRow group={item} />}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md },
-  empty: { textAlign: 'center', paddingVertical: spacing.xl },
-  footer: { paddingTop: spacing.xl },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  header: { gap: spacing.lg, paddingBottom: spacing.xs },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  action: { flexGrow: 1, paddingHorizontal: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  info: { flex: 1, gap: 2 },
 });
