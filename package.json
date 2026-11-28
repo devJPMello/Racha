@@ -14,6 +14,7 @@
     "dev": "pnpm run codegen && pnpm --parallel --filter @racha/api --filter @racha/web dev",
     "dev:api": "pnpm run codegen && pnpm --filter @racha/api dev",
     "dev:web": "pnpm run codegen && pnpm --filter @racha/web dev",
+    "dev:mobile": "pnpm run codegen && pnpm --filter @racha/mobile start",
     "build": "pnpm run codegen && pnpm -r build",
     "lint": "pnpm run codegen && eslint . --max-warnings 0",
     "format": "prettier --write .",

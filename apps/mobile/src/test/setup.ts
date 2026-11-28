@@ -1,0 +1,26 @@
+import { session } from '../lib/api/session';
+import { fakeApi } from './fake-api';
+
+// O cofre do sistema não existe no Node: um mapa em memória faz o papel dele.
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
+  return {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
+    getItemAsync: (key: string) => Promise.resolve(items.get(key) ?? null),
+    setItemAsync: (key: string, value: string) => Promise.resolve(void items.set(key, value)),
+    deleteItemAsync: (key: string) => Promise.resolve(void items.delete(key)),
+  };
+});
+
+beforeEach(async () => {
+  session.reset();
+  const SecureStore = jest.requireMock<typeof import('expo-secure-store')>('expo-secure-store');
+  await SecureStore.deleteItemAsync('racha.refresh-token');
+  fakeApi.install();
+});
+
+afterEach(() => {
+  // Uma requisição sem resposta declarada é um erro do teste ou da tela.
+  expect(fakeApi.unexpected).toEqual([]);
+  jest.restoreAllMocks();
+});

@@ -1,3 +1,4 @@
 # Racha Mobile
 
-React Native com Expo. Será criado na fase 6.
+App em React Native com Expo. As instruções de execução estão no
+[README principal](../../README.md).

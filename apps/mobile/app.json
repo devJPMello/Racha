@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Racha",
+    "slug": "racha",
+    "version": "0.1.0",
+    "scheme": "racha",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "app.racha.mobile"
+    },
+    "ios": {
+      "bundleIdentifier": "app.racha.mobile"
+    },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}

@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/**', '**/coverage/**', '**/generated/**']),
+  globalIgnores(['**/dist/**', '**/coverage/**', '**/generated/**', 'apps/mobile/.expo/**']),
   eslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -25,11 +25,15 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['apps/mobile/src/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/api/**/*.js'],
+    files: ['apps/api/**/*.js', 'apps/mobile/*.js'],
     languageOptions: { sourceType: 'commonjs' },
   },
   prettier,

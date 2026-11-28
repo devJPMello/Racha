@@ -1,0 +1,8 @@
+# Gerados pelo Expo
+.expo/
+expo-env.d.ts
+android/
+ios/
+
+# Configuração do Firebase de cada pessoa (veja o README)
+google-services.json
