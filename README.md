@@ -4,8 +4,9 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API e a aplicação web estão completas. O app mobile está escrito
-> e testado automaticamente, mas ainda não foi executado em um aparelho. Falta também o deploy.
+> Projeto em desenvolvimento. A API e a aplicação web estão completas. O app mobile funciona no
+> emulador, mas as notificações ainda não foram validadas em um _development build_. Falta também o
+> deploy.
 
 | Grupos                                          | Nova despesa                                        | Saldos                                             |
 | ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
@@ -22,7 +23,7 @@ para quitar. O app só gera o código: não processa pagamentos.
 - [x] **Fase 3:** saldos, simplificação de dívidas e quitações
 - [x] **Fase 4:** web com grupos, despesas, saldos e Pix
 - [x] **Fase 5:** feed de atividades e resumo de gastos
-- [ ] **Fase 6:** app mobile com notificações (código pronto; falta validar no aparelho)
+- [ ] **Fase 6:** app mobile com notificações (falta validar o envio em um aparelho)
 - [ ] **Fase 7:** deploy
 
 ## Arquitetura
@@ -203,6 +204,10 @@ React Native com Expo (SDK 58) e Expo Router, feito para o que se faz com o celu
 saldo, **lançar uma despesa** em poucos toques e ser avisado quando alguém lançar. Cadastro,
 convites, quitações, Pix, edição e gráficos ficam na web.
 
+| Grupo                                               | Lançamento rápido                                                | Despesa                                                    |
+| --------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Tela do grupo](docs/screenshots/mobile-grupo.jpg) | ![Lançamento de despesa](docs/screenshots/mobile-lancamento.jpg) | ![Divisão da despesa](docs/screenshots/mobile-despesa.jpg) |
+
 - **Lançamento rápido.** Já vem com você pagando, a data de hoje e a divisão igual entre todos,
   com a parte de cada um calculada pela mesma função que a API usa.
 - **Sessão.** O refresh token fica no cofre do sistema (Keystore ou Keychain) e o access token só
@@ -292,9 +297,20 @@ Precisa de um emulador Android ou de um celular. Com a API no ar:
 pnpm dev:mobile
 ```
 
-No emulador, o app encontra a API em `http://10.0.2.2:3000`. Em um celular na mesma rede, copie
+No emulador, o app procura a API em `http://10.0.2.2:3000`. Em um celular na mesma rede, copie
 `apps/mobile/.env.example` para `apps/mobile/.env` e informe o IP do computador em
 `EXPO_PUBLIC_API_URL`.
+
+**Android 17:** no emulador com essa versão, o app não alcançou o endereço acima (provavelmente
+pela restrição de acesso à rede local). Repasse a porta pelo `adb` e use o endereço do próprio
+aparelho, com `EXPO_PUBLIC_API_URL=http://127.0.0.1:3000` no `apps/mobile/.env`:
+
+```bash
+adb reverse tcp:3000 tcp:3000   # repita depois de reiniciar o emulador
+```
+
+No Windows, o `adb` fica em `%LOCALAPPDATA%\Android\Sdk\platform-tools`. O mesmo comando vale
+para um celular ligado por cabo USB.
 
 O **Expo Go** (na versão do SDK 58) serve para usar o app, mas não recebe notificações no
 Android. Para elas é preciso um _development build_ e contas próprias na Expo e no Firebase. Os
