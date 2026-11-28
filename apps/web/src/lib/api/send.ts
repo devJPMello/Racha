@@ -1,5 +1,4 @@
-import { apiErrorSchema, AUTH_TRANSPORT_HEADER } from '@racha/shared';
-import { RequestError } from './errors';
+import { AUTH_TRANSPORT_HEADER, errorFromResponse, networkError } from '@racha/shared';
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -7,9 +6,6 @@ export interface RequestOptions {
   query?: Record<string, string | number | undefined>;
   signal?: AbortSignal;
 }
-
-// Aceita campos novos, para uma API mais recente não quebrar uma aba aberta há tempo.
-const errorBody = apiErrorSchema.loose();
 
 function buildUrl(path: string, query: RequestOptions['query']): URL {
   const url = new URL(`/api${path}`, window.location.origin);
@@ -19,21 +15,6 @@ function buildUrl(path: string, query: RequestOptions['query']): URL {
     }
   }
   return url;
-}
-
-async function toError(response: Response): Promise<RequestError> {
-  const parsed = errorBody.safeParse(await response.json().catch(() => undefined));
-
-  if (parsed.success) {
-    const { code, message, details } = parsed.data;
-    return new RequestError(response.status, code, message, details);
-  }
-  // Resposta que não veio da API, como a de um proxy com o servidor fora do ar.
-  return new RequestError(
-    response.status,
-    response.status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST',
-    'O servidor não respondeu como esperado. Tente novamente em instantes.',
-  );
 }
 
 /** Uma chamada à API, sem renovação de sessão. Use `api()` nas telas. */
@@ -56,15 +37,12 @@ export async function send<T>(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new RequestError(
-      0,
-      'NETWORK_ERROR',
-      'Sem conexão com o servidor. Verifique a internet e tente de novo.',
-    );
+    throw networkError();
   }
 
   if (!response.ok) {
-    throw await toError(response);
+    const body: unknown = await response.json().catch(() => undefined);
+    throw errorFromResponse(response.status, body);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }

@@ -17,6 +17,7 @@ export * from './notifications.js';
 export * from './pagination.js';
 export * from './pix-charge.js';
 export * from './pix-key.js';
+export * from './request-error.js';
 export * from './settlements.js';
 export * from './spending.js';
 export * from './split.js';
