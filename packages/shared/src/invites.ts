@@ -4,6 +4,16 @@ export const INVITE_TTL_DAYS = 7;
 
 export const inviteTokenSchema = z.string().min(1).max(100);
 
+const TOKEN = '[A-Za-z0-9_-]{20,100}';
+const IN_LINK = new RegExp(`/invite/(${TOKEN})(?:[/?#]|$)`);
+const ALONE = new RegExp(`^${TOKEN}$`);
+
+/** O token dentro do que alguém colou: o link inteiro ou só o código. `null` se não houver. */
+export function inviteTokenFrom(text: string): string | null {
+  const value = text.trim();
+  return IN_LINK.exec(value)?.[1] ?? (ALONE.test(value) ? value : null);
+}
+
 /** Resposta da criação: a única vez em que o token e o link são revelados. */
 export const createdInviteSchema = z.strictObject({
   id: z.uuid(),
