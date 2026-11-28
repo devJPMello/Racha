@@ -21,6 +21,11 @@ const expenseFields = {
 export const createExpenseSchema = z.strictObject({
   ...expenseFields,
   category: expenseCategorySchema.default('OTHER'),
+  /**
+   * Identificador do envio, gerado pelo cliente. Repetir a requisição com ele devolve a despesa já
+   * criada em vez de lançar outra, o que protege contra duplicatas em rede instável.
+   */
+  clientRequestId: z.uuid().optional(),
 });
 export type CreateExpenseInput = z.output<typeof createExpenseSchema>;
 

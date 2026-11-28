@@ -21,6 +21,7 @@ export const errorCodeSchema = z.enum([
   'GROUP_NOT_FOUND',
   'INVITE_NOT_FOUND',
   'EXPENSE_NOT_FOUND',
+  'REQUEST_ID_REUSED',
   'INVALID_MEMBER',
   'SPLIT_MISMATCH',
   'VERSION_CONFLICT',

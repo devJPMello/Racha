@@ -161,22 +161,26 @@ model GroupInvite {
 }
 
 model Expense {
-  id          String          @id @default(uuid(7)) @db.Uuid
-  groupId     String          @db.Uuid
-  description String          @db.VarChar(140)
-  amountCents Int
+  id              String          @id @default(uuid(7)) @db.Uuid
+  groupId         String          @db.Uuid
+  description     String          @db.VarChar(140)
+  amountCents     Int
   /// Dia da despesa, sem horário nem fuso.
-  date        DateTime        @db.Date
-  category    ExpenseCategory @default(OTHER)
-  splitType   SplitType
-  payerId     String          @db.Uuid
-  createdById String          @db.Uuid
+  date            DateTime        @db.Date
+  category        ExpenseCategory @default(OTHER)
+  splitType       SplitType
+  payerId         String          @db.Uuid
+  createdById     String          @db.Uuid
   /// Controle de concorrência otimista na edição.
-  version     Int             @default(1)
-  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  version         Int             @default(1)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
   /// Soft delete.
-  deletedAt   DateTime?       @db.Timestamptz(3)
+  deletedAt       DateTime?       @db.Timestamptz(3)
+  /// Identificador do envio, gerado pelo cliente para não duplicar a despesa ao repetir.
+  clientRequestId String?         @db.Uuid
+  /// SHA-256 do que foi pedido. Preenchido junto com `clientRequestId`.
+  requestHash     String?         @db.Char(64)
 
   group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
   payer     GroupMember    @relation("ExpensePayer", fields: [payerId, groupId], references: [id, groupId], onDelete: NoAction)
@@ -184,6 +188,7 @@ model Expense {
   shares    ExpenseShare[]
 
   @@unique([id, groupId])
+  @@unique([createdById, clientRequestId])
   @@index([groupId, date, id])
   @@index([payerId])
 }

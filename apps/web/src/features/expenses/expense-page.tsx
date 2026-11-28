@@ -42,8 +42,10 @@ function NewExpense() {
   const navigate = useNavigate();
   const people = peopleFor(group);
   const ids = people.map((person) => person.id);
+  // Um por formulário aberto: tentar salvar de novo não lança a despesa duas vezes.
+  const [clientRequestId] = useState(() => crypto.randomUUID());
   const create = useGroupMutation((values: Parameters<typeof toExpenseInput>[0]) =>
-    createExpense(group.id, toExpenseInput(values, ids)),
+    createExpense(group.id, { ...toExpenseInput(values, ids), clientRequestId }),
   );
 
   return (

@@ -50,7 +50,14 @@ export class ExpensesController {
   @Post()
   @GroupScoped()
   @ApiOperation({ summary: 'Lança uma despesa' })
-  @ApiCreatedResponse({ standardSchema: expenseSchema })
+  @ApiCreatedResponse({
+    standardSchema: expenseSchema,
+    description: 'Criada agora, ou antes por um envio com o mesmo `clientRequestId`',
+  })
+  @ApiConflictResponse({
+    standardSchema: apiErrorSchema,
+    description: 'O `clientRequestId` já foi usado em outro pedido',
+  })
   @ApiUnprocessableEntityResponse({
     standardSchema: apiErrorSchema,
     description: 'A divisão não fecha com o total ou há alguém de fora do grupo',

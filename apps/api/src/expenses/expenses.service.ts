@@ -19,9 +19,14 @@ import { describeExpenseChanges } from './expense-changes';
 import { buildShares } from './expense-shares';
 import { expenseInclude, toExpense } from './expense.mapper';
 import { canModifyExpense } from './expense-permissions';
+import { type ExpenseData, fingerprintExpense } from './expense-request';
 
 function expenseNotFound(): AppException {
   return new AppException(HttpStatus.NOT_FOUND, 'EXPENSE_NOT_FOUND', 'Despesa não encontrada');
+}
+
+function requestIdReused(message: string): AppException {
+  return new AppException(HttpStatus.CONFLICT, 'REQUEST_ID_REUSED', message);
 }
 
 /** Condição para continuar a lista a partir do cursor, na ordem (data, id) decrescente. */
@@ -38,16 +43,37 @@ export class ExpensesService {
     private readonly balances: BalancesService,
   ) {}
 
-  /** A despesa, suas partes e o registro no feed são gravados na mesma transação. */
-  async create(member: GroupMember, input: CreateExpenseInput): Promise<Expense> {
+  /**
+   * A despesa, suas partes e o registro no feed são gravados na mesma transação.
+   *
+   * Com `clientRequestId`, repetir o envio devolve a despesa já criada.
+   */
+  async create(
+    member: GroupMember,
+    { clientRequestId, ...input }: CreateExpenseInput,
+  ): Promise<Expense> {
     const { groupId } = member;
+    const request = clientRequestId
+      ? { clientRequestId, requestHash: fingerprintExpense(input) }
+      : undefined;
 
     const expense = await this.prisma.$transaction(async (tx) => {
       await lockGroupAsMember(tx, member);
+      // Com o grupo travado, dois envios simultâneos não passam ambos por esta consulta.
+      const previous = request && (await this.findSent(tx, member.id, request));
+      if (previous) {
+        return previous;
+      }
       const { shares, ...fields } = await this.prepare(tx, groupId, input);
 
       const created = await tx.expense.create({
-        data: { ...fields, groupId, createdById: member.id, shares: { create: shares } },
+        data: {
+          ...fields,
+          ...request,
+          groupId,
+          createdById: member.id,
+          shares: { create: shares },
+        },
         include: expenseInclude,
       });
       await this.activity.record(tx, {
@@ -168,6 +194,28 @@ export class ExpensesService {
     return expense;
   }
 
+  /** A despesa que este envio já criou, se for uma repetição. */
+  private async findSent(
+    tx: Prisma.TransactionClient,
+    createdById: string,
+    { clientRequestId, requestHash }: { clientRequestId: string; requestHash: string },
+  ) {
+    const expense = await tx.expense.findUnique({
+      where: { createdById_clientRequestId: { createdById, clientRequestId } },
+      include: expenseInclude,
+    });
+    if (!expense) {
+      return null;
+    }
+    if (expense.requestHash !== requestHash) {
+      throw requestIdReused('Esta despesa já tinha sido salva com outros dados. Confira a lista.');
+    }
+    if (expense.deletedAt) {
+      throw requestIdReused('Esta despesa já tinha sido salva e depois foi excluída.');
+    }
+    return expense;
+  }
+
   private async findActive(tx: Prisma.TransactionClient, groupId: string, expenseId: string) {
     const expense = await tx.expense.findFirst({
       where: { id: expenseId, groupId, deletedAt: null },
@@ -186,7 +234,7 @@ export class ExpensesService {
   private async prepare(
     tx: Prisma.TransactionClient,
     groupId: string,
-    { split, date, ...fields }: CreateExpenseInput,
+    { split, date, ...fields }: ExpenseData,
     retainedIds: string[] = [],
   ) {
     const members = await tx.groupMember.findMany({

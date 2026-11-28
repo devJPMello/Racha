@@ -166,6 +166,28 @@ describe('nova despesa', () => {
     expect(screen.getByLabelText('Descrição')).toHaveValue('Jantar');
   });
 
+  it('repete o identificador do envio ao tentar de novo', async () => {
+    const { user, router } = await start();
+    const sent: unknown[] = [];
+    server.use(
+      http.post(expensesUrl, async ({ request }) => {
+        sent.push(await request.json());
+        return sent.length === 1
+          ? HttpResponse.error()
+          : HttpResponse.json(makeExpense(), { status: 201 });
+      }),
+    );
+
+    await user.click(save());
+    await screen.findByRole('alert');
+    await user.click(save());
+
+    await expect.poll(() => router.state.location.pathname).toBe(group);
+    const [first, second] = sent as { clientRequestId: string }[];
+    expect(first!.clientRequestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second!.clientRequestId).toBe(first!.clientRequestId);
+  });
+
   it('não oferece quem já saiu do grupo', async () => {
     const left = member(IDS.caio, 'Caio Reis', { leftAt: '2026-02-01T00:00:00.000Z' });
     const base = makeGroup();
