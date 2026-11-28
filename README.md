@@ -4,8 +4,8 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API e a aplicação web estão completas. Faltam o app mobile e o
-> deploy.
+> Projeto em desenvolvimento. A API e a aplicação web estão completas. O app mobile está escrito
+> e testado automaticamente, mas ainda não foi executado em um aparelho. Falta também o deploy.
 
 | Grupos                                          | Nova despesa                                        | Saldos                                             |
 | ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
@@ -22,21 +22,21 @@ para quitar. O app só gera o código: não processa pagamentos.
 - [x] **Fase 3:** saldos, simplificação de dívidas e quitações
 - [x] **Fase 4:** web com grupos, despesas, saldos e Pix
 - [x] **Fase 5:** feed de atividades e resumo de gastos
-- [ ] **Fase 6:** app mobile com notificações
+- [ ] **Fase 6:** app mobile com notificações (código pronto; falta validar no aparelho)
 - [ ] **Fase 7:** deploy
 
 ## Arquitetura
 
-Linhas tracejadas indicam o que ainda será construído.
-
 ```mermaid
 flowchart LR
   web["apps/web<br/>React + Vite"] --> api
-  mobile["apps/mobile<br/>Expo"] -.-> api
+  mobile["apps/mobile<br/>React Native + Expo"] --> api
   api["apps/api<br/>NestJS + Prisma"] --> db[("PostgreSQL")]
+  api -. notificações .-> push["Expo Push<br/>FCM / APNs"]
+  push -.-> mobile
   shared["packages/shared<br/>schemas Zod e regras puras"] --> api
   shared --> web
-  shared -.-> mobile
+  shared --> mobile
 ```
 
 O `packages/shared` guarda os contratos da API em Zod: o mesmo schema valida a requisição, gera a
@@ -48,6 +48,7 @@ despesas, a validação de chaves Pix e o gerador do Pix copia e cola, também f
 ```mermaid
 erDiagram
   User ||--o{ RefreshToken : possui
+  User ||--o{ PushDevice : "recebe avisos em"
   User ||--o{ GroupMember : participa
   Group ||--o{ GroupMember : tem
   Group ||--o{ GroupInvite : tem
@@ -178,7 +179,9 @@ biblioteca de componentes. Pensada primeiro para o celular, com tema claro e esc
 - **Mesmo endereço.** Em desenvolvimento, o Vite repassa `/api` para a API; o cookie funciona sem
   CORS.
 - **Dinheiro nos formulários.** O que se digita vira centavos inteiros direto, e porcentagens
-  viram pontos-base, sem passar por `float` ([`decimal.ts`](apps/web/src/lib/decimal.ts)).
+  viram pontos-base, sem passar por `float`
+  ([`money-input.ts`](packages/shared/src/money-input.ts) e
+  [`decimal.ts`](apps/web/src/lib/decimal.ts)).
 - **Prévia da divisão** calculada pela mesma função que a API usa.
 - **Conflitos.** Se outra pessoa alterou a despesa, a tela avisa e recarrega a versão atual.
 - **Testes** com Testing Library e MSW: o app inteiro é renderizado e usado como no navegador, e
@@ -194,6 +197,41 @@ biblioteca de componentes. Pensada primeiro para o celular, com tema claro e esc
   um tem a mesma informação em tabela. A biblioteca de gráficos só é baixada por quem abre o
   resumo.
 
+## App mobile
+
+React Native com Expo (SDK 58) e Expo Router, feito para o que se faz com o celular na mão: ver o
+saldo, **lançar uma despesa** em poucos toques e ser avisado quando alguém lançar. Cadastro,
+convites, quitações, Pix, edição e gráficos ficam na web.
+
+- **Lançamento rápido.** Já vem com você pagando, a data de hoje e a divisão igual entre todos,
+  com a parte de cada um calculada pela mesma função que a API usa.
+- **Sessão.** O refresh token fica no cofre do sistema (Keystore ou Keychain) e o access token só
+  em memória. Sair exige conexão, porque é o servidor que revoga a sessão e para de avisar o
+  aparelho.
+- **Rede instável.** Toda requisição tem tempo limite, e tentar salvar de novo não duplica a
+  despesa.
+- **Links e avisos.** Um identificador vindo de fora só entra em uma chamada à API se for um UUID.
+- **Testes** com Jest e Testing Library: as rotas de verdade são renderizadas e usadas, com a rede
+  e os módulos nativos simulados.
+
+## Notificações
+
+| Quando               | Quem é avisado                                              |
+| -------------------- | ----------------------------------------------------------- |
+| Despesa lançada      | os membros ativos, menos quem lançou, cada um com sua parte |
+| Pagamento registrado | quem pagou e quem recebeu, menos quem registrou             |
+| Edição ou exclusão   | ninguém: ficam no feed do grupo                             |
+
+- O envio acontece **depois** da transação e nunca derruba a requisição. Não há fila: um aviso se
+  perde se a API parar naquele instante, e o feed continua completo
+  ([`notifications.service.ts`](apps/api/src/notifications/notifications.service.ts)).
+- Cada aparelho fica **preso à sessão** que o registrou. Sair, ter a sessão revogada ou passar 30
+  dias sem abrir o app encerra os avisos, e quem entrar depois no mesmo aparelho passa a ser o
+  destinatário.
+- Os _tickets_ e _recibos_ da Expo servem para esquecer aparelhos que não existem mais.
+- O nome do grupo, a descrição e o valor passam pelos servidores da Expo e do Google e podem
+  aparecer na tela bloqueada.
+
 ## Segurança e consistência
 
 - Senhas com **argon2id**. Login responde igual para senha errada e e-mail inexistente.
@@ -204,6 +242,8 @@ biblioteca de componentes. Pensada primeiro para o celular, com tema claro e esc
 - Limite de tentativas em cadastro, login e renovação.
 - Quem não participa de um grupo recebe `404`, sem descobrir se ele existe.
 - Convites vencem em 7 dias, podem ser revogados e não aparecem nos logs.
+- Lançar uma despesa é **idempotente**: o cliente manda um identificador do envio, e repeti-lo
+  devolve a despesa já criada. O mesmo identificador com outros dados é recusado.
 - Despesas, quitações e mudanças de membros acontecem em transação, com o grupo travado e a
   permissão conferida de novo dentro dela. A edição de despesa usa controle de versão: quem salvar
   por cima de uma alteração recebe `409`.
@@ -244,19 +284,52 @@ quitação em cada. Ele não altera dados que já existam. Para entrar,
 use `ana@racha.test` (admin da viagem), `bruno@racha.test`, `carla@racha.test` ou
 `diego@racha.test`, todas com a senha `racha-demo-123`.
 
+### App mobile
+
+Precisa de um emulador Android ou de um celular. Com a API no ar:
+
+```bash
+pnpm dev:mobile
+```
+
+No emulador, o app encontra a API em `http://10.0.2.2:3000`. Em um celular na mesma rede, copie
+`apps/mobile/.env.example` para `apps/mobile/.env` e informe o IP do computador em
+`EXPO_PUBLIC_API_URL`.
+
+O **Expo Go** (na versão do SDK 58) serve para usar o app, mas não recebe notificações no
+Android. Para elas é preciso um _development build_ e contas próprias na Expo e no Firebase. Os
+comandos abaixo rodam em `apps/mobile`:
+
+1. Entre na sua conta e crie o projeto: `npx eas-cli@latest login` e `npx eas-cli@latest init`.
+   Se o comando não conseguir gravar o id sozinho, copie-o para `expo.extra.eas.projectId` no
+   `app.json`.
+2. No Firebase, crie um projeto com um app Android de pacote `app.racha.mobile`, baixe o
+   `google-services.json` e salve em `apps/mobile` (ele não vai para o Git).
+3. Em _Contas de serviço_, gere uma chave privada e envie-a para a Expo com
+   `npx eas-cli@latest credentials` (Android, chave do FCM V1). **Não coloque essa chave no
+   repositório.**
+4. Entregue o arquivo do Firebase ao build:
+   `npx eas-cli@latest env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment development`
+5. Gere o app com `npx eas-cli@latest build --profile development --platform android` e instale o
+   APK. O build é feito nos servidores da Expo.
+6. Na API, defina `PUSH_ENABLED=true` no `apps/api/.env` e reinicie.
+
+Só é preciso gerar o app de novo quando uma dependência nativa mudar.
+
 ## Scripts
 
-| Comando          | O que faz                                  |
-| ---------------- | ------------------------------------------ |
-| `pnpm dev:api`   | Só a API                                   |
-| `pnpm dev:web`   | Só a web                                   |
-| `pnpm lint`      | ESLint com regras que usam os tipos        |
-| `pnpm format`    | Formata o código com Prettier              |
-| `pnpm typecheck` | Checagem de tipos em todos os pacotes      |
-| `pnpm test`      | Testes unitários                           |
-| `pnpm test:e2e`  | Testes e2e da API (precisa do banco no ar) |
-| `pnpm build`     | Compila todos os pacotes                   |
-| `pnpm db:seed`   | Cria os dados de demonstração              |
-| `pnpm db:down`   | Para o banco                               |
+| Comando           | O que faz                                  |
+| ----------------- | ------------------------------------------ |
+| `pnpm dev:api`    | Só a API                                   |
+| `pnpm dev:web`    | Só a web                                   |
+| `pnpm dev:mobile` | Servidor do app mobile (Expo)              |
+| `pnpm lint`       | ESLint com regras que usam os tipos        |
+| `pnpm format`     | Formata o código com Prettier              |
+| `pnpm typecheck`  | Checagem de tipos em todos os pacotes      |
+| `pnpm test`       | Testes unitários                           |
+| `pnpm test:e2e`   | Testes e2e da API (precisa do banco no ar) |
+| `pnpm build`      | Compila todos os pacotes                   |
+| `pnpm db:seed`    | Cria os dados de demonstração              |
+| `pnpm db:down`    | Para o banco                               |
 
 Os commits seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/).
