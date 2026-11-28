@@ -1,0 +1,22 @@
+# Blueprint do Render: um serviço web com a API e a web. O banco fica fora (veja o README).
+services:
+  - type: web
+    name: racha
+    runtime: docker
+    plan: free
+    # A mesma região do banco.
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # Publica um commit só depois de a CI passar.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Preenchida no painel: contém a senha do banco.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      # Conferido no log depois da publicação (veja o README).
+      - key: TRUST_PROXY
+        value: 1

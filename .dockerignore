@@ -1,0 +1,23 @@
+# Nada disto entra na imagem. Os arquivos .env guardam segredos.
+**/.env
+**/.env.*
+!**/.env.example
+**/google-services.json
+
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+apps/api/src/generated
+
+# Do app mobile o pnpm só precisa do package.json, para conferir o lockfile.
+apps/mobile/*
+!apps/mobile/package.json
+
+.git
+.github
+.claude
+.idea
+.vscode
+docs
