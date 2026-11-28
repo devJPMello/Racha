@@ -7,13 +7,19 @@ para quitar. O app só gera o código: não processa pagamentos.
 > Projeto em desenvolvimento. A API, a web e o app mobile estão completos. As notificações ainda
 > não foram validadas em um _development build_, e falta o deploy.
 
-| Grupos                                          | Nova despesa                                        | Saldos                                             |
-| ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| ![Lista de grupos](docs/screenshots/grupos.jpg) | ![Divisão por partes](docs/screenshots/despesa.jpg) | ![Quem deve pra quem](docs/screenshots/saldos.jpg) |
+| Quem deve pra quem                                            | Resumo de gastos                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| ![Saldos e pagamentos sugeridos](docs/screenshots/saldos.jpg) | ![Gastos por categoria e pessoa](docs/screenshots/resumo.jpg) |
 
-| Pix                                         | Resumo de gastos                                     | Atividade                                             |
-| ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
-| ![QR Code do Pix](docs/screenshots/pix.jpg) | ![Gastos por categoria](docs/screenshots/resumo.jpg) | ![Feed de atividades](docs/screenshots/atividade.jpg) |
+| Despesas                                            | Nova despesa                                        |
+| --------------------------------------------------- | --------------------------------------------------- |
+| ![Lista de despesas](docs/screenshots/despesas.jpg) | ![Divisão por partes](docs/screenshots/despesa.jpg) |
+
+A mesma web no celular, com o tema escuro:
+
+| Grupos                                          | Pix                                         | Atividade                                             |
+| ----------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
+| ![Lista de grupos](docs/screenshots/grupos.jpg) | ![QR Code do Pix](docs/screenshots/pix.jpg) | ![Feed de atividades](docs/screenshots/atividade.jpg) |
 
 ## Roteiro
 
