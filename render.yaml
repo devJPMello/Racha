@@ -17,6 +17,7 @@ services:
         sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
-      # Conferido no log depois da publicação (veja o README).
+      # A requisição passa por três proxies até a API (Cloudflare e dois do Render). Com um
+      # número menor, todos os visitantes dividiriam o mesmo limite de tentativas.
       - key: TRUST_PROXY
-        value: 1
+        value: 3
