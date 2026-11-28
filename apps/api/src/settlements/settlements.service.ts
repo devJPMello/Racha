@@ -7,6 +7,7 @@ import { AppException } from '../common/errors/app.exception';
 import { invalidCursor, toPage } from '../common/pagination';
 import type { GroupMember } from '../generated/prisma/client';
 import { lockGroupAsMember } from '../groups/lock-group';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { toSettlement } from './settlement.mapper';
 import { canActOnTransfer } from './transfer-rules';
@@ -19,6 +20,7 @@ export class SettlementsService {
     private readonly activity: ActivityService,
     private readonly transfers: TransferValidator,
     private readonly balances: BalancesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Registra que um pagamento foi feito. O app não movimenta dinheiro. */
@@ -43,6 +45,7 @@ export class SettlementsService {
       return created;
     });
 
+    this.notifications.settlementCreated(settlement.id);
     return toSettlement(settlement, member);
   }
 

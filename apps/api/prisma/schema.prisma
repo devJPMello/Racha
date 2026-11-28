@@ -125,6 +125,16 @@ model PushDevice {
   @@index([userId])
 }
 
+/// Envio aceito pela Expo, à espera do recibo que diz se o aparelho ainda existe.
+model PushTicket {
+  /// Id atribuído pela Expo.
+  id        String   @id @db.VarChar(64)
+  token     String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
 model Group {
   id          String   @id @default(uuid(7)) @db.Uuid
   name        String   @db.VarChar(80)

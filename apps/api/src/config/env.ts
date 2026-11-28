@@ -13,6 +13,10 @@ const envSchema = z.object({
   WEB_URL: z
     .url({ protocol: /^https?$/, error: 'informe uma URL http(s)://' })
     .default('http://localhost:5173'),
+  /** Envia notificações pelo serviço da Expo. Desligado, nada sai da API. */
+  PUSH_ENABLED: z.stringbool({ error: 'use true ou false' }).default(false),
+  /** Só é preciso se o projeto da Expo exigir autenticação para enviar. */
+  EXPO_ACCESS_TOKEN: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

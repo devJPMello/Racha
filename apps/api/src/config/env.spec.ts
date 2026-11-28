@@ -12,12 +12,19 @@ describe('validateEnv', () => {
       DATABASE_URL,
       JWT_ACCESS_SECRET,
       WEB_URL: 'http://localhost:5173',
+      PUSH_ENABLED: false,
       LOG_LEVEL: 'info',
     });
   });
 
   it('converte PORT para número', () => {
     expect(validateEnv({ ...required, PORT: '4000' }).PORT).toBe(4000);
+  });
+
+  it('só liga as notificações quando pedido', () => {
+    expect(validateEnv({ ...required, PUSH_ENABLED: 'true' }).PUSH_ENABLED).toBe(true);
+    expect(validateEnv({ ...required, PUSH_ENABLED: 'false' }).PUSH_ENABLED).toBe(false);
+    expect(() => validateEnv({ ...required, PUSH_ENABLED: 'talvez' })).toThrow(/PUSH_ENABLED/);
   });
 
   it('exige DATABASE_URL', () => {

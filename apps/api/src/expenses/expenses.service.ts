@@ -13,6 +13,7 @@ import { toPage } from '../common/pagination';
 import type { GroupMember, Prisma } from '../generated/prisma/client';
 import { memberOrder } from '../groups/group.mapper';
 import { lockGroupAsMember } from '../groups/lock-group';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { decodeExpenseCursor, encodeExpenseCursor } from './expense-cursor';
 import { describeExpenseChanges } from './expense-changes';
@@ -41,6 +42,7 @@ export class ExpensesService {
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
     private readonly balances: BalancesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -57,12 +59,12 @@ export class ExpensesService {
       ? { clientRequestId, requestHash: fingerprintExpense(input) }
       : undefined;
 
-    const expense = await this.prisma.$transaction(async (tx) => {
+    const { expense, repeated } = await this.prisma.$transaction(async (tx) => {
       await lockGroupAsMember(tx, member);
       // Com o grupo travado, dois envios simultâneos não passam ambos por esta consulta.
       const previous = request && (await this.findSent(tx, member.id, request));
       if (previous) {
-        return previous;
+        return { expense: previous, repeated: true };
       }
       const { shares, ...fields } = await this.prepare(tx, groupId, input);
 
@@ -83,9 +85,12 @@ export class ExpensesService {
         subjectId: created.id,
         metadata: { description: created.description, amountCents: created.amountCents },
       });
-      return created;
+      return { expense: created, repeated: false };
     });
 
+    if (!repeated) {
+      this.notifications.expenseCreated(expense.id);
+    }
     return toExpense(expense, member);
   }
 
