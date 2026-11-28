@@ -1,6 +1,6 @@
 import type { GroupSummary } from '@racha/shared';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Link2, Plus, UsersRound } from 'lucide-react-native';
+import { ChevronRight, Hand, Link2, Plus, UsersRound } from 'lucide-react-native';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../../ui/avatar';
@@ -18,6 +18,7 @@ import { BalanceText } from './balance-text';
 function Header() {
   const router = useRouter();
   const user = useCurrentUser();
+  const theme = useTheme();
 
   return (
     <View style={styles.header}>
@@ -39,7 +40,12 @@ function Header() {
       </View>
       {user && (
         <View>
-          <AppText color="muted">Olá, {user.name.split(' ')[0]} 👋</AppText>
+          <View style={styles.greeting}>
+            <AppText color="muted" numberOfLines={1} style={styles.greetingText}>
+              Olá, {user.name.split(' ')[0]}
+            </AppText>
+            <Hand size={18} color={theme.primary} />
+          </View>
           <AppText variant="title">Meus grupos</AppText>
         </View>
       )}
@@ -130,6 +136,8 @@ const styles = StyleSheet.create({
   header: { gap: spacing.lg, paddingBottom: spacing.xs },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  greetingText: { flexShrink: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   action: { flexGrow: 1, paddingHorizontal: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },

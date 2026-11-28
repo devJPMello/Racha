@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, UsersRound } from 'lucide-react';
+import { ChevronRight, Hand, Plus, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BalanceText } from '../../components/balance-text';
@@ -24,7 +24,12 @@ export function GroupsPage() {
     <>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {user && <p className="truncate text-muted">Olá, {user.name.split(' ')[0]} 👋</p>}
+          {user && (
+            <p className="flex items-center gap-1.5 text-muted">
+              <span className="truncate">Olá, {user.name.split(' ')[0]}</span>
+              <Hand size={18} className="shrink-0 text-primary" aria-hidden />
+            </p>
+          )}
           <h1 className="text-2xl font-bold">Meus grupos</h1>
         </div>
         <Button onClick={() => setCreating(true)}>
