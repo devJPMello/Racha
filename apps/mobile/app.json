@@ -4,6 +4,7 @@
     "slug": "racha",
     "version": "0.1.0",
     "scheme": "racha",
+    "platforms": ["android", "ios"],
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
