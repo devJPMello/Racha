@@ -6,6 +6,7 @@ import { LoadError, Loading } from '../../ui/feedback';
 import { AppText } from '../../ui/text';
 import { spacing, useTheme } from '../../ui/theme';
 import { SignOutButton } from '../auth/sign-out-button';
+import { PushNotice } from '../notifications/push-notice';
 import { useGroups } from './api';
 import { BalanceText } from './balance-text';
 
@@ -34,6 +35,7 @@ export function GroupsScreen() {
           colors={[theme.primary]}
         />
       }
+      ListHeaderComponent={<PushNotice />}
       ListEmptyComponent={
         <AppText color="muted" style={styles.empty}>
           Nenhum grupo ainda. Crie um ou aceite um convite pela versão web.

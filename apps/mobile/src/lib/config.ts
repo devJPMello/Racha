@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 /** No emulador Android, `10.0.2.2` é o computador que o está rodando. */
@@ -13,3 +14,9 @@ function resolveApiUrl(): string {
 }
 
 export const API_URL = resolveApiUrl();
+
+/** Projeto da Expo que envia as notificações, criado com `eas init`. */
+export function easProjectId(): string | undefined {
+  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
+  return Constants.easConfig?.projectId ?? extra?.eas?.projectId;
+}

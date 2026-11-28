@@ -23,6 +23,7 @@ export async function signedIn(): Promise<void> {
   await SecureStore.setItemAsync('racha.refresh-token', 'refresh-0');
   fakeApi.on('POST /auth/refresh', ok(authSession()));
   fakeApi.on('GET /groups', ok({ items: [], nextCursor: null }));
+  fakeApi.on('PUT /notifications/device', ok());
 }
 
 export const IDS = {

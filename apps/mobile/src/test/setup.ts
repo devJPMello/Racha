@@ -1,5 +1,7 @@
+import { forgetPermissionRequest } from '../features/notifications/push';
 import { session } from '../lib/api/session';
 import { fakeApi } from './fake-api';
+import { fakeNotifications } from './fake-notifications';
 
 // O cofre do sistema não existe no Node: um mapa em memória faz o papel dele.
 jest.mock('expo-secure-store', () => {
@@ -20,7 +22,13 @@ jest.mock('expo-crypto', () => {
   };
 });
 
+jest.mock(
+  'expo-notifications',
+  () => jest.requireActual<typeof import('./fake-notifications')>('./fake-notifications').module,
+);
+
 beforeEach(async () => {
+  fakeNotifications.reset();
   session.reset();
   const SecureStore = jest.requireMock<typeof import('expo-secure-store')>('expo-secure-store');
   await SecureStore.deleteItemAsync('racha.refresh-token');
@@ -31,4 +39,6 @@ afterEach(() => {
   // Uma requisição sem resposta declarada é um erro do teste ou da tela.
   expect(fakeApi.unexpected).toEqual([]);
   jest.restoreAllMocks();
+  jest.clearAllMocks();
+  forgetPermissionRequest();
 });
