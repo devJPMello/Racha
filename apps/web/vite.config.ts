@@ -38,5 +38,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    // O teste das cores lê a folha de estilos como ela é escrita.
+    css: { include: [/src\/index\.css/] },
   },
 });

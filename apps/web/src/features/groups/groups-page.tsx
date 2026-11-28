@@ -1,16 +1,20 @@
+import { avatarColor, initials } from '@racha/shared';
+import { ChevronRight, Plus, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BalanceText } from '../../components/balance-text';
 import { LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
-import { cardClasses, EmptyState, LoadMore } from '../../components/ui/card';
+import { EmptyState, linkCardClasses, LoadMore } from '../../components/ui/card';
 import { Dialog } from '../../components/ui/dialog';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
+import { useCurrentUser } from '../auth/use-session';
 import { createGroup, useGroupMutation, useGroups } from './api';
 import { GroupForm } from './group-form';
 
 export function GroupsPage() {
+  const user = useCurrentUser();
   const groups = useGroups();
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
@@ -18,15 +22,21 @@ export function GroupsPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Meus grupos</h1>
-        <Button onClick={() => setCreating(true)}>Novo grupo</Button>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          {user && <p className="truncate text-muted">Olá, {user.name.split(' ')[0]} 👋</p>}
+          <h1 className="text-2xl font-bold">Meus grupos</h1>
+        </div>
+        <Button onClick={() => setCreating(true)}>
+          <Plus size={18} aria-hidden />
+          Novo grupo
+        </Button>
       </div>
 
       {groups.isPending && <PageSpinner />}
       {groups.isError && <LoadError error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.items?.length === 0 && (
-        <EmptyState>
+        <EmptyState icon={UsersRound}>
           Você ainda não participa de nenhum grupo. Crie um ou peça um link de convite.
         </EmptyState>
       )}
@@ -36,16 +46,24 @@ export function GroupsPage() {
           <li key={group.id}>
             <Link
               to={`/grupos/${group.id}`}
-              className={cx(cardClasses, 'block p-4 hover:border-brand-500')}
+              className={cx(linkCardClasses, 'flex items-center gap-4 p-4')}
             >
-              <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <span className="text-lg font-medium">{group.name}</span>
-                <BalanceText cents={group.myBalanceCents} mine className="text-sm" />
+              <span
+                aria-hidden
+                className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white"
+                style={{ backgroundColor: avatarColor(group.id) }}
+              >
+                {initials(group.name)}
               </span>
-              <span className="block text-sm text-slate-600 dark:text-slate-400">
-                {group.memberCount === 1 ? '1 pessoa' : `${group.memberCount} pessoas`}
-                {group.description && ` · ${group.description}`}
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-bold break-words">{group.name}</span>
+                <span className="block truncate text-sm text-muted">
+                  {group.memberCount === 1 ? '1 pessoa' : `${group.memberCount} pessoas`}
+                  {group.description && ` · ${group.description}`}
+                </span>
+                <BalanceText cents={group.myBalanceCents} mine className="block text-sm" />
               </span>
+              <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
             </Link>
           </li>
         ))}

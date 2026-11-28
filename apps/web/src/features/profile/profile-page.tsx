@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Alert } from '../../components/ui/alert';
+import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { SelectField, TextField } from '../../components/ui/field';
@@ -65,8 +66,8 @@ function ProfileForm({ user }: { user: User }) {
       />
 
       <fieldset className="space-y-4">
-        <legend className="mb-1 text-lg font-semibold">Chave Pix</legend>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <legend className="mb-1 text-lg font-bold">Chave Pix</legend>
+        <p className="text-sm text-muted">
           Opcional. Com ela, quem te deve recebe o QR Code pronto. A chave só aparece para quem vai
           te pagar e para os admins dos seus grupos.
         </p>
@@ -113,9 +114,14 @@ export function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Meu perfil</h1>
-      <p className="text-slate-600 dark:text-slate-400">{user.email}</p>
-      <Card>
+      <header className="bg-hero flex items-center gap-4 rounded-3xl p-5 text-on-hero shadow-card">
+        <Avatar id={user.id} name={user.name} size="lg" className="ring-4 ring-white/30" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold">Meu perfil</h1>
+          <p className="break-all text-on-hero-muted">{user.email}</p>
+        </div>
+      </header>
+      <Card className="!p-5">
         <ProfileForm user={user} />
       </Card>
     </>

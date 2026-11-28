@@ -104,7 +104,7 @@ describe('nova despesa', () => {
     await user.click(screen.getByRole('checkbox', { name: /Caio/ }));
     expect(outputs()).toEqual(['R$ 50,00', 'R$ 50,00']);
     await user.selectOptions(screen.getByLabelText('Quem pagou'), IDS.bia);
-    await user.selectOptions(screen.getByLabelText('Categoria'), 'FOOD');
+    await user.click(screen.getByRole('radio', { name: 'Alimentação' }));
     await user.click(save());
 
     await expect.poll(() => router.state.location.pathname).toBe(group);

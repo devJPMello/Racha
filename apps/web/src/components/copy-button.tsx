@@ -32,7 +32,7 @@ export function CopyButton({ text, label, ...props }: CopyButtonProps) {
         {current?.ok ? 'Copiado para a área de transferência' : ''}
       </span>
       {current && !current.ok && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm font-medium text-negative">
           Não foi possível copiar. Selecione o texto e copie manualmente.
         </p>
       )}

@@ -3,15 +3,16 @@ import { CATEGORY_LABELS, expenseCategorySchema } from '@racha/shared';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
+import { CategoryIcon } from '../../components/ui/category-icon';
 import { SelectField, TextField } from '../../components/ui/field';
 import { MoneyField } from '../../components/ui/money-field';
 import { showRequestError } from '../../lib/form-errors';
 import { expenseFormSchema, type ExpenseFormValues } from './expense-form';
-import { SplitEditor } from './split-editor';
+import { type Participant, SplitEditor } from './split-editor';
 
 interface ExpenseFormViewProps {
   initial: ExpenseFormValues;
-  people: { id: string; label: string }[];
+  people: Participant[];
   readOnly?: boolean;
   submitLabel: string;
   onSubmit: (values: ExpenseFormValues) => Promise<unknown>;
@@ -85,14 +86,28 @@ export function ExpenseFormView({
               </option>
             ))}
           </SelectField>
-          <SelectField label="Categoria" {...form.register('category')}>
-            {expenseCategorySchema.options.map((category) => (
-              <option key={category} value={category}>
-                {CATEGORY_LABELS[category]}
-              </option>
-            ))}
-          </SelectField>
         </div>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Categoria</legend>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {expenseCategorySchema.options.map((category) => (
+              <label
+                key={category}
+                className="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border border-line p-2 text-center text-xs font-semibold text-muted has-checked:border-primary has-checked:bg-primary-soft has-checked:text-primary-strong has-focus-visible:outline-2 has-focus-visible:outline-primary"
+              >
+                <input
+                  type="radio"
+                  value={category}
+                  className="sr-only"
+                  {...form.register('category')}
+                />
+                <CategoryIcon category={category} size="sm" />
+                {CATEGORY_LABELS[category]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <SplitEditor form={form} people={people} />
 

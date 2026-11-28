@@ -16,9 +16,6 @@ import { server } from '../../test/server';
 
 const open = (path = '/') => renderApp(path, { signedIn: true });
 
-/** Texto de um elemento com os espaços não separáveis do formato monetário normalizados. */
-const textOf = (element: HTMLElement) => element.textContent?.replace(/\s/g, ' ');
-
 describe('meus grupos', () => {
   it('mostra o saldo em cada grupo', async () => {
     server.use(
@@ -32,11 +29,11 @@ describe('meus grupos', () => {
     open();
 
     const links = await screen.findAllByRole('link', { name: /pessoa/ });
-    expect(links.map(textOf)).toEqual([
-      'ViagemVocê recebe R$ 123,453 pessoas',
-      'ApêVocê deve R$ 5,001 pessoa',
-      'ChurrascoVocê está em dia3 pessoas',
-    ]);
+    // O nome acessível ignora o enfeite com as iniciais do grupo.
+    expect(links).toHaveLength(3);
+    expect(links[0]).toHaveAccessibleName(/^Viagem ?3 pessoas ?Você recebe R\$\s123,45$/);
+    expect(links[1]).toHaveAccessibleName(/^Apê ?1 pessoa ?Você deve R\$\s5,00$/);
+    expect(links[2]).toHaveAccessibleName(/^Churrasco ?3 pessoas ?Você está em dia$/);
   });
 
   it('orienta quem ainda não tem grupos', async () => {

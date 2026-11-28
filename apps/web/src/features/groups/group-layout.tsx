@@ -1,15 +1,28 @@
-import type { Group } from '@racha/shared';
+import { formatCents, type Group } from '@racha/shared';
+import {
+  Activity,
+  ChartColumn,
+  ChevronLeft,
+  HandCoins,
+  type LucideIcon,
+  Pencil,
+  Receipt,
+  Users,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
+import { AvatarStack } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { PageSpinner } from '../../components/ui/spinner';
 import { RequestError } from '../../lib/api/errors';
 import { cx } from '../../lib/cx';
+import { useBalances } from '../balances/api';
 import { updateGroup, useGroupMutation, useGroupQuery } from './api';
 import type { GroupContext } from './use-group';
 import { GroupForm } from './group-form';
+import { activeMembers } from './members';
 
 function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
   const update = useGroupMutation((input: { name: string; description: string | null }) =>
@@ -30,14 +43,35 @@ function EditGroup({ group, onClose }: { group: Group; onClose: () => void }) {
   );
 }
 
-const TABS = [
-  { to: '', label: 'Despesas' },
-  { to: 'saldos', label: 'Saldos' },
-  { to: 'resumo', label: 'Resumo' },
-  { to: 'atividade', label: 'Atividade' },
-  { to: 'membros', label: 'Membros' },
+/** Quanto quem está usando deve ou tem a receber, visível em todas as abas. */
+function MyBalance({ group }: { group: Group }) {
+  const balances = useBalances(group.id);
+  const mine = balances.data?.members.find((member) => member.memberId === group.myMemberId);
+  if (!mine) {
+    return <p className="h-14 animate-pulse rounded-2xl bg-white/10" aria-hidden />;
+  }
+  const cents = mine.balanceCents;
+  const label = cents === 0 ? 'Você está em dia' : cents < 0 ? 'Você deve' : 'Você recebe';
+
+  return (
+    <p className="rounded-2xl bg-white/12 px-4 py-3">
+      <span className="block text-sm text-on-hero-muted">{label} </span>
+      <span className="block text-3xl font-extrabold tracking-tight tabular-nums">
+        {formatCents(Math.abs(cents))}
+      </span>
+    </p>
+  );
+}
+
+const TABS: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: '', label: 'Despesas', icon: Receipt },
+  { to: 'saldos', label: 'Saldos', icon: HandCoins },
+  { to: 'resumo', label: 'Resumo', icon: ChartColumn },
+  { to: 'atividade', label: 'Atividade', icon: Activity },
+  { to: 'membros', label: 'Membros', icon: Users },
 ];
 
+/** No celular, uma barra na base da tela, ao alcance do polegar; em telas largas, no topo. */
 function Tabs() {
   const nav = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
@@ -52,26 +86,25 @@ function Tabs() {
     <nav
       ref={nav}
       aria-label="Seções do grupo"
-      // A barra de rolagem cobriria o marcador da aba aberta.
-      className="flex [scrollbar-width:none] overflow-x-auto border-b border-slate-200 dark:border-slate-800"
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:static sm:gap-1 sm:rounded-full sm:border sm:p-1"
     >
-      {TABS.map((tab) => (
+      {TABS.map(({ to, label, icon: Icon }) => (
         <NavLink
-          key={tab.label}
-          to={tab.to}
+          key={label}
+          to={to}
           // A primeira aba só fica marcada no endereço exato do grupo.
-          end={tab.to === ''}
+          end={to === ''}
           className={({ isActive }) =>
             cx(
-              // As cinco cabem lado a lado a partir de 375px de largura.
-              'flex min-h-11 shrink-0 grow items-center justify-center border-b-2 px-1.5 text-[13px] font-medium sm:grow-0 sm:px-4 sm:text-base',
+              'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors sm:min-h-10 sm:flex-row sm:gap-2 sm:rounded-full sm:text-sm',
               isActive
-                ? 'border-brand-600 text-brand-700 dark:text-brand-400'
-                : 'border-transparent text-slate-600 dark:text-slate-400',
+                ? 'text-primary sm:bg-primary sm:text-on-primary'
+                : 'text-muted hover:text-ink sm:hover:bg-surface-muted',
             )
           }
         >
-          {tab.label}
+          <Icon size={19} aria-hidden />
+          {label}
         </NavLink>
       ))}
     </nav>
@@ -89,7 +122,7 @@ export function GroupLayout() {
     return (
       <Alert tone="info">
         <p>Grupo não encontrado, ou você não faz mais parte dele.</p>
-        <Link to="/" className="font-medium underline">
+        <Link to="/" className="font-semibold underline">
           Ver meus grupos
         </Link>
       </Alert>
@@ -104,28 +137,38 @@ export function GroupLayout() {
   const group = query.data;
 
   return (
-    <>
-      <div>
-        <Link to="/" className="text-sm text-brand-700 underline dark:text-brand-400">
-          Meus grupos
-        </Link>
-        <div className="flex items-start justify-between gap-2">
-          <h1 className="text-2xl font-semibold break-words">{group.name}</h1>
+    // Espaço para a barra de abas e o botão que ficam fixos na base do celular.
+    <div className="space-y-5 pb-36 sm:pb-0">
+      <header className={cx('bg-hero space-y-4 rounded-3xl p-5 text-on-hero shadow-card sm:p-6')}>
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to="/"
+            className="-ml-1 flex items-center gap-1 text-sm font-semibold text-on-hero-muted hover:text-on-hero focus-visible:outline-white"
+          >
+            <ChevronLeft size={18} aria-hidden />
+            Meus grupos
+          </Link>
           {group.role === 'ADMIN' && (
-            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+            <Button variant="hero" size="sm" onClick={() => setEditing(true)}>
+              <Pencil size={15} aria-hidden />
               Editar
             </Button>
           )}
         </div>
-        {group.description && (
-          <p className="text-slate-600 dark:text-slate-400">{group.description}</p>
-        )}
-      </div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold break-words sm:text-3xl">{group.name}</h1>
+            {group.description && <p className="text-on-hero-muted">{group.description}</p>}
+          </div>
+          <AvatarStack people={activeMembers(group)} />
+        </div>
+        <MyBalance group={group} />
+      </header>
 
       <Tabs />
       <Outlet context={{ group } satisfies GroupContext} />
 
       {editing && <EditGroup group={group} onClose={() => setEditing(false)} />}
-    </>
+    </div>
   );
 }

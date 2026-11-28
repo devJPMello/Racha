@@ -15,7 +15,7 @@ export function Spinner({ decorative = false, label = 'Carregando' }: SpinnerPro
 
 export function PageSpinner() {
   return (
-    <div className="flex justify-center py-16 text-brand-700 dark:text-brand-400">
+    <div className="flex justify-center py-16 text-primary [&>span]:size-8 [&>span]:border-[3px]">
       <Spinner />
     </div>
   );

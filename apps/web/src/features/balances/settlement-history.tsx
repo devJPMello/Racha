@@ -1,8 +1,9 @@
 import { formatCents, type Settlement } from '@racha/shared';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
-import { Card, LoadMore } from '../../components/ui/card';
+import { Card, LoadMore, SectionTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { PageSpinner } from '../../components/ui/spinner';
 import { formatInstant } from '../../lib/date';
@@ -28,25 +29,29 @@ export function SettlementHistory() {
 
   return (
     <section aria-labelledby="history-title" className="space-y-3">
-      <h2 id="history-title" className="text-lg font-semibold">
-        Pagamentos registrados
-      </h2>
+      <SectionTitle id="history-title">Pagamentos registrados</SectionTitle>
       {settlements.isPending && <PageSpinner />}
       {settlements.isError && (
         <LoadError error={settlements.error} onRetry={() => void settlements.refetch()} />
       )}
       {settlements.items?.length === 0 && (
-        <p className="text-sm text-slate-600 dark:text-slate-400">Nenhum pagamento ainda.</p>
+        <p className="text-sm text-muted">Nenhum pagamento ainda.</p>
       )}
       <ul className="space-y-2">
         {settlements.items?.map((settlement) => (
           <li key={settlement.id}>
-            <Card className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
+            <Card className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-strong"
+              >
+                <Check size={20} />
+              </span>
+              <div className="min-w-0 flex-1">
                 <p className="break-words">
                   {description(settlement)} <strong>{formatCents(settlement.amountCents)}</strong>
                 </p>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-sm text-muted">
                   {formatInstant(settlement.paidAt)}
                   {settlement.note && ` · ${settlement.note}`}
                 </p>

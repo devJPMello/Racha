@@ -8,8 +8,8 @@ import { useSession } from './use-session';
 function Offline() {
   return (
     <main className="mx-auto max-w-sm space-y-4 p-8 text-center">
-      <h1 className="text-xl font-semibold">Sem conexão com o servidor</h1>
-      <p className="text-slate-600 dark:text-slate-400">
+      <h1 className="text-xl font-bold">Sem conexão com o servidor</h1>
+      <p className="text-muted">
         Verifique a internet. Se estiver tudo certo, o serviço pode estar iniciando.
       </p>
       <Button onClick={() => void session.restore()}>Tentar de novo</Button>

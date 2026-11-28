@@ -1,8 +1,10 @@
 import { CATEGORY_LABELS, type Expense, formatCents, formatDay, type Group } from '@racha/shared';
+import { Plus, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router';
 import { LoadError } from '../../components/ui/alert';
 import { buttonClasses } from '../../components/ui/button-classes';
-import { cardClasses, EmptyState, LoadMore } from '../../components/ui/card';
+import { CategoryIcon } from '../../components/ui/category-icon';
+import { EmptyState, linkCardClasses, LoadMore } from '../../components/ui/card';
 import { PageSpinner } from '../../components/ui/spinner';
 import { cx } from '../../lib/cx';
 import { memberLabel } from '../groups/members';
@@ -14,26 +16,30 @@ function ExpenseItem({ group, expense }: { group: Group; expense: Expense }) {
 
   return (
     <li>
-      <Link
-        to={`despesas/${expense.id}`}
-        className={cx(
-          cardClasses,
-          'flex items-start justify-between gap-3 p-4 hover:border-brand-500',
-        )}
-      >
-        <span className="min-w-0">
-          <span className="block font-medium break-words">{expense.description}</span>
-          <span className="block text-sm text-slate-600 dark:text-slate-400">
-            {formatDay(expense.date)} · {CATEGORY_LABELS[expense.category]}
+      <Link to={`despesas/${expense.id}`} className={cx(linkCardClasses, 'flex gap-3 p-3.5')}>
+        <CategoryIcon category={expense.category} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-start justify-between gap-3">
+            <span className="min-w-0 font-bold break-words">{expense.description}</span>
+            <span className="shrink-0 font-extrabold tabular-nums">
+              {formatCents(expense.amountCents)}
+            </span>
           </span>
-          <span className="block text-sm text-slate-600 dark:text-slate-400">
+          <span className="block text-sm text-muted">
             {memberLabel(group, expense.payerId)} pagou
           </span>
-        </span>
-        <span className="shrink-0 text-right">
-          <span className="block font-semibold">{formatCents(expense.amountCents)}</span>
-          <span className="block text-sm text-slate-600 dark:text-slate-400">
-            {myShare ? `sua parte ${formatCents(myShare.amountCents)}` : 'você não participa'}
+          <span className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="text-xs text-muted">
+              {formatDay(expense.date)} · {CATEGORY_LABELS[expense.category]}
+            </span>
+            <span
+              className={cx(
+                'rounded-full px-2 py-0.5 text-xs font-semibold',
+                myShare ? 'bg-primary-soft text-primary-strong' : 'bg-surface-muted text-muted',
+              )}
+            >
+              {myShare ? `sua parte ${formatCents(myShare.amountCents)}` : 'você não participa'}
+            </span>
           </span>
         </span>
       </Link>
@@ -47,8 +53,10 @@ export function ExpensesPage() {
 
   return (
     <>
-      <div className="flex justify-end">
-        <Link to="despesas/nova" className={buttonClasses()}>
+      {/* No celular o botão flutua acima das abas; em telas largas fica sobre a lista. */}
+      <div className="fixed right-4 bottom-20 z-10 sm:static sm:flex sm:justify-end">
+        <Link to="despesas/nova" className={cx(buttonClasses(), 'shadow-lg sm:shadow-sm')}>
+          <Plus size={19} aria-hidden />
           Nova despesa
         </Link>
       </div>
@@ -58,7 +66,7 @@ export function ExpensesPage() {
         <LoadError error={expenses.error} onRetry={() => void expenses.refetch()} />
       )}
       {expenses.items?.length === 0 && (
-        <EmptyState>Nenhuma despesa ainda. Lance a primeira.</EmptyState>
+        <EmptyState icon={ReceiptText}>Nenhuma despesa ainda. Lance a primeira.</EmptyState>
       )}
 
       <ul className="space-y-3" aria-label="Despesas">

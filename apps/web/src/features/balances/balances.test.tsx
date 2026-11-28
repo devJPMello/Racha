@@ -64,11 +64,11 @@ describe('saldos', () => {
     open();
 
     const list = await suggested();
-    expect(list.getAllByRole('listitem').map(normalized)).toEqual([
-      'Bia Lima paga você R$ 30,00Quitar',
-      'Caio Reis paga você R$ 20,00Quitar',
-    ]);
-    expect(screen.getByText(/Você recebe/)).toHaveTextContent('50,00');
+    const [first, second] = list.getAllByRole('listitem').map(normalized);
+    expect(first).toContain('Bia Lima paga você R$ 30,00Quitar');
+    expect(second).toContain('Caio Reis paga você R$ 20,00Quitar');
+    // O saldo de quem está usando fica no cabeçalho do grupo.
+    expect(screen.getByText(/Você recebe/).closest('p')).toHaveTextContent('50,00');
     expect(screen.getByText(/menor número de pagamentos/)).toBeInTheDocument();
   });
 

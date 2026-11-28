@@ -12,9 +12,7 @@ interface BalanceTextProps {
 export function BalanceText({ cents, mine = false, className }: BalanceTextProps) {
   if (cents === 0) {
     return (
-      <span className={cx('text-slate-600 dark:text-slate-400', className)}>
-        {mine ? 'Você está em dia' : 'em dia'}
-      </span>
+      <span className={cx('text-muted', className)}>{mine ? 'Você está em dia' : 'em dia'}</span>
     );
   }
 
@@ -22,13 +20,7 @@ export function BalanceText({ cents, mine = false, className }: BalanceTextProps
   const label = owes ? (mine ? 'Você deve' : 'deve') : mine ? 'Você recebe' : 'recebe';
 
   return (
-    <span
-      className={cx(
-        'font-medium',
-        owes ? 'text-red-700 dark:text-red-400' : 'text-brand-700 dark:text-brand-400',
-        className,
-      )}
-    >
+    <span className={cx('font-semibold', owes ? 'text-negative' : 'text-primary', className)}>
       {label} {formatCents(Math.abs(cents))}
     </span>
   );

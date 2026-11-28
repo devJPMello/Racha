@@ -1,6 +1,6 @@
 import type { InvitePreview } from '@racha/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { MailOpen } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
@@ -10,18 +10,10 @@ import { PageSpinner } from '../../components/ui/spinner';
 import { api } from '../../lib/api/client';
 import { errorMessage, RequestError } from '../../lib/api/errors';
 import { queryKeys } from '../../lib/query-keys';
+import { GuestFrame } from '../auth/auth-card';
 import { withReturnPath } from '../auth/redirect';
 import { useSession } from '../auth/use-session';
 import { acceptInvite } from './api';
-
-function Frame({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-8">
-      <p className="text-center text-3xl font-bold text-brand-700 dark:text-brand-400">Racha</p>
-      {children}
-    </main>
-  );
-}
 
 function Join({ token }: { token: string }) {
   const { status } = useSession();
@@ -74,39 +66,42 @@ export function InvitePage() {
 
   if (preview.isPending || status === 'loading') {
     return (
-      <Frame>
+      <GuestFrame>
         <PageSpinner />
-      </Frame>
+      </GuestFrame>
     );
   }
 
   if (preview.isError) {
     const unusable = preview.error instanceof RequestError && preview.error.status === 404;
     return (
-      <Frame>
+      <GuestFrame>
         {unusable ? (
           <Alert tone="info">{preview.error.message}</Alert>
         ) : (
           <LoadError error={preview.error} onRetry={() => void preview.refetch()} />
         )}
-        <Link to="/" className="text-center text-brand-700 underline dark:text-brand-400">
+        <Link to="/" className="text-center font-semibold text-primary underline">
           Ir para o início
         </Link>
-      </Frame>
+      </GuestFrame>
     );
   }
 
   const { group, invitedBy } = preview.data;
   return (
-    <Frame>
-      <Card className="space-y-4 text-center">
-        <p className="text-slate-600 dark:text-slate-400">{invitedBy} convidou você para</p>
-        <h1 className="text-2xl font-semibold break-words">{group.name}</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+    <GuestFrame>
+      <Card className="space-y-4 !rounded-3xl !p-6 text-center">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary-strong">
+          <MailOpen size={26} aria-hidden />
+        </span>
+        <p className="text-muted">{invitedBy} convidou você para</p>
+        <h1 className="text-2xl font-bold break-words">{group.name}</h1>
+        <p className="text-sm text-muted">
           {group.memberCount === 1 ? '1 pessoa' : `${group.memberCount} pessoas`} no grupo
         </p>
         <Join token={token} />
       </Card>
-    </Frame>
+    </GuestFrame>
   );
 }

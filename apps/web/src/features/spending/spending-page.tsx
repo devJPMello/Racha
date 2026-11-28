@@ -1,8 +1,9 @@
 import { formatCents, type Group, type SpendingQuery, type SpendingReport } from '@racha/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { ChartColumn } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
-import { Card, EmptyState } from '../../components/ui/card';
+import { cardClasses, EmptyState } from '../../components/ui/card';
 import { SelectField, TextField } from '../../components/ui/field';
 import { PageSpinner } from '../../components/ui/spinner';
 import { api } from '../../lib/api/client';
@@ -15,10 +16,19 @@ import { isPeriod, type Period, periodRange, PERIODS } from './period';
 
 function Figure({ label, value, large }: { label: string; value: string; large?: boolean }) {
   return (
-    <Card className={cx(large && 'col-span-2')}>
-      <dt className="text-sm text-slate-600 dark:text-slate-400">{label}</dt>
-      <dd className={cx('font-semibold break-words', large ? 'text-4xl' : 'text-xl')}>{value}</dd>
-    </Card>
+    <div
+      className={cx(
+        'p-4',
+        large ? 'bg-hero col-span-2 rounded-3xl text-on-hero shadow-card' : cardClasses,
+      )}
+    >
+      <dt className={cx('text-sm font-semibold', large ? 'text-on-hero-muted' : 'text-muted')}>
+        {label}
+      </dt>
+      <dd className={cx('font-extrabold break-words tabular-nums', large ? 'text-4xl' : 'text-xl')}>
+        {value}
+      </dd>
+    </div>
   );
 }
 
@@ -34,7 +44,7 @@ function Report({ group, report }: { group: Group; report: SpendingReport }) {
         <Figure label="Despesas" value={String(report.expenseCount)} />
       </dl>
       {report.expenseCount === 0 ? (
-        <EmptyState>Nenhuma despesa neste período.</EmptyState>
+        <EmptyState icon={ChartColumn}>Nenhuma despesa neste período.</EmptyState>
       ) : (
         <>
           <CategoryChart report={report} />

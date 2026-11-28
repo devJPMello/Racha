@@ -1,27 +1,28 @@
 import { cx } from '../../lib/cx';
 
 export interface ButtonStyle {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'hero';
   size?: 'md' | 'sm';
 }
 
 const VARIANTS = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700',
-  secondary:
-    'border border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800',
-  ghost: 'text-brand-700 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-slate-800',
-  danger: 'text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950',
+  primary: 'bg-primary text-on-primary shadow-sm hover:bg-primary-strong',
+  secondary: 'border border-line bg-surface text-ink hover:bg-surface-muted',
+  ghost: 'text-primary hover:bg-primary-soft hover:text-primary-strong',
+  danger: 'text-negative hover:bg-negative-soft',
+  /** Sobre o fundo colorido do cabeçalho. */
+  hero: 'bg-white/15 text-on-hero hover:bg-white/25 focus-visible:outline-white',
 } as const;
 
 const SIZES = {
-  md: 'min-h-11 px-4 text-base',
+  md: 'min-h-11 px-5 text-[15px]',
   sm: 'min-h-9 px-3 text-sm',
 } as const;
 
 /** Também usado por links com aparência de botão. */
 export function buttonClasses({ variant = 'primary', size = 'md' }: ButtonStyle = {}): string {
   return cx(
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
     VARIANTS[variant],
     SIZES[size],
   );

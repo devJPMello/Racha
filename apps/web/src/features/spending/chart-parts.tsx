@@ -28,8 +28,8 @@ interface ChartCardProps {
 export function ChartCard({ title, legend, columns, rows, children }: ChartCardProps) {
   return (
     <section aria-label={title}>
-      <Card className="space-y-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
+      <Card className="space-y-3 !p-5">
+        <h2 className="text-lg font-bold">{title}</h2>
         {legend && (
           <ul className="flex flex-wrap gap-4 text-sm" aria-label="Legenda">
             {legend.map((item) => (
@@ -47,14 +47,14 @@ export function ChartCard({ title, legend, columns, rows, children }: ChartCardP
         {/* O desenho é para quem vê; quem usa leitor de tela tem a tabela. */}
         <div aria-hidden="true">{children}</div>
         <details>
-          <summary className="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-400">
+          <summary className="cursor-pointer text-sm font-semibold text-primary">
             Ver tabela
           </summary>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">{title}</caption>
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-700">
+                <tr className="border-b border-line">
                   {columns.map((column, index) => (
                     <th
                       key={column}
@@ -68,7 +68,7 @@ export function ChartCard({ title, legend, columns, rows, children }: ChartCardP
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.key} className="border-b border-slate-100 dark:border-slate-800">
+                  <tr key={row.key} className="border-b border-surface-muted">
                     {row.cells.map((cell, index) =>
                       index === 0 ? (
                         <th key={index} scope="row" className="py-2 text-left font-normal">
@@ -102,13 +102,13 @@ export function ChartTooltip({ active, label, payload }: TooltipProps) {
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-2 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900">
+    <div className="rounded-xl border border-line bg-surface p-2 text-sm shadow-lg">
       <p className="font-medium">{label}</p>
       {payload.map((entry) => (
         <p key={String(entry.name)} className="flex items-center gap-2">
           <span aria-hidden className="h-0.5 w-3" style={{ background: entry.color }} />
           <strong className="tabular-nums">{formatCents(Number(entry.value))}</strong>
-          <span className="text-slate-600 dark:text-slate-400">{String(entry.name)}</span>
+          <span className="text-muted">{String(entry.name)}</span>
         </p>
       ))}
     </div>

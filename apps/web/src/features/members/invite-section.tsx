@@ -1,8 +1,9 @@
 import { type CreatedInvite, INVITE_TTL_DAYS } from '@racha/shared';
+import { Link2, Share2 } from 'lucide-react';
 import { CopyButton } from '../../components/copy-button';
 import { Alert, LoadError } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
+import { Card, SectionTitle } from '../../components/ui/card';
 import { controlClasses } from '../../components/ui/field';
 import { PageSpinner } from '../../components/ui/spinner';
 import { errorMessage } from '../../lib/api/errors';
@@ -31,11 +32,12 @@ function NewInvite({ invite, groupName }: { invite: CreatedInvite; groupName: st
         <CopyButton text={invite.url} label="Copiar link" size="sm" />
         {'share' in navigator && (
           <Button variant="secondary" size="sm" onClick={share}>
+            <Share2 size={16} aria-hidden />
             Compartilhar
           </Button>
         )}
       </div>
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-muted">
         Vale por {INVITE_TTL_DAYS} dias. Copie agora: o link não será mostrado de novo.
       </p>
     </div>
@@ -50,11 +52,10 @@ export function InviteSection() {
 
   return (
     <section aria-labelledby="invites-title" className="space-y-3">
-      <h2 id="invites-title" className="text-lg font-semibold">
-        Convidar pessoas
-      </h2>
+      <SectionTitle id="invites-title">Convidar pessoas</SectionTitle>
       <Card className="space-y-3">
         <Button loading={create.isPending} onClick={() => create.mutate(undefined)}>
+          <Link2 size={18} aria-hidden />
           Gerar link de convite
         </Button>
         {create.isError && <Alert>{errorMessage(create.error)}</Alert>}
@@ -73,9 +74,7 @@ export function InviteSection() {
               <p className="text-sm">
                 Convite de{' '}
                 {invite.createdBy.memberId === group.myMemberId ? 'você' : invite.createdBy.name}
-                <span className="block text-slate-600 dark:text-slate-400">
-                  vence em {formatInstant(invite.expiresAt)}
-                </span>
+                <span className="block text-muted">vence em {formatInstant(invite.expiresAt)}</span>
               </p>
               {invite.canRevoke && (
                 <Button

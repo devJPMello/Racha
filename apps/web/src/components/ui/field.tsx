@@ -3,7 +3,7 @@ import { cx } from '../../lib/cx';
 
 /** Aparência dos controles. A largura fica por conta de quem usa. */
 export const controlClasses =
-  'min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-base aria-invalid:border-red-600 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900';
+  'min-h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-muted focus:border-primary aria-invalid:border-negative disabled:opacity-60';
 
 interface FieldProps {
   label: string;
@@ -20,18 +20,18 @@ function Field({
   children,
 }: FieldProps & { id: string; children: ReactNode }) {
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-note`} className="text-sm text-slate-600 dark:text-slate-400">
+        <p id={`${id}-note`} className="text-sm text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-note`} className="text-sm text-red-700 dark:text-red-400">
+        <p id={`${id}-note`} className="text-sm font-medium text-negative">
           {error}
         </p>
       )}

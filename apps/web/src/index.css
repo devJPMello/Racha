@@ -1,48 +1,105 @@
 @import 'tailwindcss';
 
-/* Cor de destaque da marca. Trocar aqui muda o app inteiro. */
-@theme {
-  --color-brand-50: var(--color-emerald-50);
-  --color-brand-100: var(--color-emerald-100);
-  --color-brand-300: var(--color-emerald-300);
-  --color-brand-400: var(--color-emerald-400);
-  --color-brand-500: var(--color-emerald-500);
-  --color-brand-600: var(--color-emerald-600);
-  --color-brand-700: var(--color-emerald-700);
-  --color-brand-800: var(--color-emerald-800);
-  --color-brand-950: var(--color-emerald-950);
+/*
+ * As cores vêm da identidade compartilhada (`PALETTE`, no `shared`); um teste confere que estas
+ * variáveis continuam iguais a ela. Nos componentes, use os nomes (`bg-surface`, `text-muted`):
+ * o tema escuro troca sozinho.
+ */
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-muted: var(--on-hero-muted);
+
+  --shadow-card: 0 1px 2px rgb(16 32 26 / 0.04), 0 4px 16px rgb(16 32 26 / 0.05);
 }
 
-/*
- * Cores dos gráficos. As séries foram validadas para daltonismo e contraste sobre o fundo dos
- * cartões em cada tema.
- */
 :root {
+  color-scheme: light dark;
+
+  --background: #f3f6f4;
+  --surface: #ffffff;
+  --surface-muted: #eaf0ed;
+  --border: #d9e3de;
+  --text: #10201a;
+  --muted: #51635b;
+  --primary: #0b7a55;
+  --primary-strong: #075e41;
+  --primary-soft: #daf2e6;
+  --on-primary: #ffffff;
+  --negative: #b93a24;
+  --negative-soft: #fce8e3;
+  --warning: #855608;
+  --hero-from: #08503a;
+  --hero-to: #0b7050;
+  --on-hero: #ffffff;
+  --on-hero-muted: #d3f1e4;
+
+  /* Séries dos gráficos, validadas para daltonismo e contraste sobre os cartões. */
   --chart-series-1: #2a78d6;
   --chart-series-2: #eb6834;
-  --chart-text: var(--color-slate-600);
-  --chart-axis: var(--color-slate-300);
-  --chart-grid: var(--color-slate-200);
-  --chart-hover: var(--color-slate-100);
+  --chart-text: var(--muted);
+  --chart-axis: var(--border);
+  --chart-grid: var(--surface-muted);
+  --chart-hover: var(--surface-muted);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --background: #0b1310;
+    --surface: #141f1b;
+    --surface-muted: #1d2b25;
+    --border: #2a3d35;
+    --text: #e9f2ee;
+    --muted: #9db3a9;
+    --primary: #3acb93;
+    --primary-strong: #62dcab;
+    --primary-soft: #17392c;
+    --on-primary: #04231a;
+    --negative: #ff927b;
+    --negative-soft: #3c2019;
+    --warning: #f2b84b;
+    --hero-from: #0d3f2f;
+    --hero-to: #12694c;
+    --on-hero: #ffffff;
+    --on-hero-muted: #c4eadb;
+
     --chart-series-1: #3987e5;
     --chart-series-2: #d95926;
-    --chart-text: var(--color-slate-400);
-    --chart-axis: var(--color-slate-700);
-    --chart-grid: var(--color-slate-800);
-    --chart-hover: var(--color-slate-800);
   }
 }
 
 @layer base {
   body {
-    @apply min-h-dvh bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply min-h-dvh bg-bg font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-600 dark:outline-brand-400;
+    @apply outline-2 outline-offset-2 outline-primary;
   }
+}
+
+@utility bg-hero {
+  background-image: linear-gradient(135deg, var(--hero-from), var(--hero-to));
 }

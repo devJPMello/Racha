@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Button } from './button';
 
@@ -9,7 +10,8 @@ interface DialogProps {
 
 /**
  * Janela modal sobre o `<dialog>` do navegador, que já prende o foco, fecha com Esc e devolve o
- * foco ao botão de origem. Monte o componente para abrir e desmonte para fechar.
+ * foco ao botão de origem. No celular ela sobe da base da tela. Monte o componente para abrir e
+ * desmonte para fechar.
  */
 export function Dialog({ title, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -29,15 +31,16 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-inherit shadow-xl backdrop:bg-black/50 dark:border-slate-800 dark:bg-slate-900"
+      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-full overflow-y-auto rounded-t-3xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md sm:rounded-3xl"
     >
       <div className="space-y-4 p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h2 id={titleId} className="text-lg font-semibold">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id={titleId} className="text-lg font-bold break-words">
             {title}
           </h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Fechar
+          <Button variant="secondary" size="sm" className="size-9 !px-0" onClick={onClose}>
+            <X size={18} aria-hidden />
+            <span className="sr-only">Fechar</span>
           </Button>
         </div>
         {children}

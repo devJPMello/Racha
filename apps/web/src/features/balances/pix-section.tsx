@@ -26,7 +26,7 @@ function Charge({ charge }: { charge: PixCharge }) {
     <div className="space-y-3">
       {/* Fundo branco também no tema escuro: leitores de QR esperam alto contraste. */}
       <div className="flex justify-center">
-        <div className="rounded-xl bg-white p-3">
+        <div className="rounded-2xl border border-line bg-white p-3">
           <QRCodeSVG value={payload} size={208} title={`QR Code Pix para ${receiver.name}`} />
         </div>
       </div>
@@ -41,10 +41,13 @@ function Charge({ charge }: { charge: PixCharge }) {
         aria-label="Pix copia e cola"
         value={payload}
         onFocus={(event) => event.target.select()}
-        className={cx(controlClasses, 'w-full resize-none py-2 font-mono text-xs break-all')}
+        className={cx(
+          controlClasses,
+          'w-full resize-none bg-surface-muted py-2 font-mono text-xs break-all',
+        )}
       />
       <CopyButton text={payload} label="Copiar código Pix" variant="secondary" className="w-full" />
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-muted">
         Quem paga usa o código no app do banco e confere o nome antes de confirmar. O Racha não
         recebe aviso do banco: depois do pagamento, registre abaixo.
       </p>

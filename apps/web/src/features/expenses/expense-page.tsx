@@ -1,5 +1,6 @@
 import { type Expense, type Group, today } from '@racha/shared';
 import { useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert, LoadError } from '../../components/ui/alert';
@@ -23,15 +24,20 @@ function peopleFor(group: Group, expense?: Expense) {
   );
   return group.members
     .filter((member) => !member.leftAt || involved.has(member.id))
-    .map((member) => ({ id: member.id, label: memberLabel(group, member.id) }));
+    .map((member) => ({
+      id: member.id,
+      name: member.name,
+      label: memberLabel(group, member.id),
+    }));
 }
 
 function BackLink({ group }: { group: Group }) {
   return (
     <Link
       to={`/grupos/${group.id}`}
-      className="text-sm text-brand-700 underline dark:text-brand-400"
+      className="inline-flex items-center gap-1 text-sm font-semibold text-primary"
     >
+      <ChevronLeft size={18} aria-hidden />
       Voltar para as despesas
     </Link>
   );
@@ -105,6 +111,7 @@ function ExistingExpense({ expense, onReload }: ExistingExpenseProps) {
           </h2>
           {expense.canEdit && (
             <Button variant="danger" size="sm" onClick={() => setDeleting(true)}>
+              <Trash2 size={16} aria-hidden />
               Excluir
             </Button>
           )}

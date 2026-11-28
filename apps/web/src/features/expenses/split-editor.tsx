@@ -1,15 +1,24 @@
 import { formatCents, type SplitType, splitTypeSchema } from '@racha/shared';
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form';
+import { Avatar } from '../../components/ui/avatar';
 import { controlClasses } from '../../components/ui/field';
 import { MoneyField } from '../../components/ui/money-field';
 import { cx } from '../../lib/cx';
 import { SPLIT_LABELS } from '../../lib/labels';
 import { type ExpenseFormValues, previewSplit } from './expense-form';
 
+export interface Participant {
+  id: string;
+  /** Como aparece na tela: "Você" para quem está usando. */
+  label: string;
+  /** O nome, para o avatar. */
+  name: string;
+}
+
 interface SplitEditorProps {
   form: UseFormReturn<ExpenseFormValues>;
   /** Quem pode participar, em ordem de entrada no grupo. */
-  people: { id: string; label: string }[];
+  people: Participant[];
 }
 
 const HINTS: Record<SplitType, string> = {
@@ -77,12 +86,12 @@ export function SplitEditor({ form, people }: SplitEditorProps) {
 
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium">Como dividir</legend>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <legend className="mb-2 text-sm font-semibold">Como dividir</legend>
+      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-muted p-1 sm:grid-cols-4">
         {splitTypeSchema.options.map((option) => (
           <label
             key={option}
-            className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 px-2 text-sm font-medium has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-2 has-focus-visible:outline-brand-600 dark:border-slate-700 dark:has-checked:bg-brand-950"
+            className="flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-2 text-sm font-semibold text-muted has-checked:bg-surface has-checked:text-primary has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-primary"
           >
             <input
               type="radio"
@@ -94,9 +103,9 @@ export function SplitEditor({ form, people }: SplitEditorProps) {
           </label>
         ))}
       </div>
-      <p className="text-sm text-slate-600 dark:text-slate-400">{HINTS[type]}</p>
+      <p className="text-sm text-muted">{HINTS[type]}</p>
 
-      <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+      <ul className="divide-y divide-line">
         {people.map((person) => {
           const selected = values.participants[person.id]?.selected;
           const amount = preview.amounts.get(person.id);
@@ -106,13 +115,14 @@ export function SplitEditor({ form, people }: SplitEditorProps) {
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  className="size-5 shrink-0 accent-brand-600"
+                  className="size-5 shrink-0 accent-primary"
                   {...form.register(`participants.${person.id}.selected`)}
                 />
+                <Avatar id={person.id} name={person.name} size="sm" />
                 <span className="min-w-0">
-                  <span className="block break-words">{person.label}</span>
+                  <span className="block font-semibold break-words">{person.label}</span>
                   {amount !== undefined && type !== 'EXACT' && (
-                    <output className="block text-sm text-slate-600 dark:text-slate-400">
+                    <output className="block text-sm text-muted tabular-nums">
                       {formatCents(amount)}
                     </output>
                   )}
@@ -129,10 +139,7 @@ export function SplitEditor({ form, people }: SplitEditorProps) {
       {preview.problem && (
         <p
           role={submitError ? 'alert' : 'status'}
-          className={cx(
-            'text-sm font-medium',
-            submitError ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-amber-400',
-          )}
+          className={cx('text-sm font-medium', submitError ? 'text-negative' : 'text-warning')}
         >
           {preview.problem}
         </p>

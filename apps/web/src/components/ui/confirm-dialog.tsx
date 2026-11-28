@@ -25,7 +25,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog title={title} onClose={onClose}>
-      <div className="text-slate-600 dark:text-slate-400">{children}</div>
+      <div className="text-muted">{children}</div>
       {action.isError && <Alert>{errorMessage(action.error)}</Alert>}
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>

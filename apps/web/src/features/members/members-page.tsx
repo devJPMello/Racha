@@ -3,8 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Alert } from '../../components/ui/alert';
+import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
-import { Card } from '../../components/ui/card';
+import { Card, SectionTitle } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { errorMessage } from '../../lib/api/errors';
 import { queryKeys } from '../../lib/query-keys';
@@ -26,26 +27,25 @@ function MemberList() {
 
   return (
     <section aria-labelledby="members-title" className="space-y-3">
-      <h2 id="members-title" className="text-lg font-semibold">
-        Quem está no grupo
-      </h2>
+      <SectionTitle id="members-title">Quem está no grupo</SectionTitle>
       {role.isError && <Alert>{errorMessage(role.error)}</Alert>}
       <ul className="space-y-2" aria-label="Membros">
         {activeMembers(group).map((member) => {
           const me = member.id === group.myMemberId;
           return (
             <li key={member.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-2">
-                <p className="min-w-0 break-words">
-                  <span className="font-medium">{member.name}</span>
+              <Card className="flex flex-wrap items-center gap-3">
+                <Avatar id={member.id} name={member.name} />
+                <p className="min-w-0 flex-1 break-words">
+                  <span className="font-bold">{member.name}</span>
                   {me && ' (você)'}
-                  <span className="block text-sm text-slate-600 dark:text-slate-400">
+                  <span className="block text-sm text-muted">
                     {member.role === 'ADMIN' ? 'Admin' : 'Membro'}
                     {member.hasPixKey ? ' · recebe por Pix' : ' · sem chave Pix'}
                   </span>
                 </p>
                 {isAdmin && (
-                  <span className="flex gap-1">
+                  <span className="flex w-full justify-end gap-1 sm:w-auto">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -67,7 +67,7 @@ function MemberList() {
         })}
       </ul>
       {former.length > 0 && (
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-muted">
           Já saíram: {former.map((member) => member.name).join(', ')}.
         </p>
       )}
