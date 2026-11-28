@@ -350,6 +350,44 @@ comandos abaixo rodam em `apps/mobile`:
 
 Só é preciso gerar o app de novo quando uma dependência nativa mudar.
 
+## Publicação
+
+Em produção há **um serviço só**: a API entrega também a web ([`Dockerfile`](Dockerfile)). Com
+tudo no mesmo endereço, não há CORS, e o cookie de sessão `SameSite=Lax` funciona sem ajustes.
+
+| Parte     | Onde                                                | Limites do plano gratuito                                   |
+| --------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| API e web | [Render](https://render.com/docs/free), serviço web | dorme após 15 min sem acesso e leva cerca de 1 min a voltar |
+| Banco     | [Neon](https://neon.com/docs/introduction/plans)    | 1 GB e 100 horas de computação por mês; não expira          |
+
+O Postgres gratuito do Render não foi usado porque expira em 30 dias.
+
+1. No Neon, crie um projeto com PostgreSQL 18 na região **US East (N. Virginia)** e copie o
+   endereço de conexão **sem o _pooler_** (a atualização do banco precisa de uma conexão direta).
+2. No Render, escolha **New > Blueprint** e aponte para este repositório. O
+   [`render.yaml`](render.yaml) descreve o serviço.
+3. Informe o endereço do banco em `DATABASE_URL`. Ele contém a senha: fica só no painel. O
+   `JWT_ACCESS_SECRET` é gerado pelo próprio Render.
+4. Depois de publicado, confira o `TRUST_PROXY`, de que depende o limite de tentativas por
+   visitante. Abra o site e procure no log uma requisição sua: o campo `ip` precisa ser o seu IP
+   público. Se for o de um proxy, aumente o número; cada unidade corresponde a um endereço,
+   contado do fim de `forwardedFor`.
+
+A cada push na `main`, o Render publica o commit **depois que a CI passa**. As _migrations_ rodam
+quando o container inicia. O link de convite usa o endereço do próprio serviço; com um domínio
+próprio, defina `WEB_URL`.
+
+O site publicado começa vazio: o seed se recusa a rodar em produção, porque a senha de
+demonstração está no código. O limite de tentativas e o envio de notificações vivem em memória, o
+que basta para uma única instância.
+
+Para testar a imagem na sua máquina, com o banco do `docker compose` no ar:
+
+```bash
+docker build -t racha .
+docker run --rm -p 3200:3000 --network racha_default   -e DATABASE_URL=postgresql://racha:racha@postgres:5432/racha   -e JWT_ACCESS_SECRET=um-segredo-local-com-pelo-menos-32-caracteres   -e WEB_URL=http://localhost:3200 racha
+```
+
 ## Scripts
 
 | Comando           | O que faz                                  |
