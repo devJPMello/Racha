@@ -4,8 +4,11 @@ App para dividir contas em grupo. Cada pessoa lança o que pagou, o Racha calcul
 mostra quem deve para quem com o menor número de transferências e gera um **Pix copia e cola**
 para quitar. O app só gera o código: não processa pagamentos.
 
-> Projeto em desenvolvimento. A API, a web e o app mobile estão completos. As notificações ainda
-> não foram validadas em um _development build_, e falta o deploy.
+**No ar:** <https://racha-b1d0.onrender.com> · [documentação da API](https://racha-b1d0.onrender.com/docs).
+A hospedagem é gratuita: depois de um tempo parado, o primeiro acesso leva cerca de 1 minuto.
+
+> A API, a web e o app mobile estão completos. As notificações do app ainda não foram validadas em
+> um _development build_.
 
 | Quem deve pra quem                                            | Resumo de gastos                                              |
 | ------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -29,7 +32,7 @@ A mesma web no celular, com o tema escuro:
 - [x] **Fase 4:** web com grupos, despesas, saldos e Pix
 - [x] **Fase 5:** feed de atividades e resumo de gastos
 - [ ] **Fase 6:** app mobile com notificações (falta validar o envio em um aparelho)
-- [ ] **Fase 7:** deploy
+- [x] **Fase 7:** deploy da API e da web
 
 ## Arquitetura
 
@@ -363,15 +366,16 @@ tudo no mesmo endereço, não há CORS, e o cookie de sessão `SameSite=Lax` fun
 O Postgres gratuito do Render não foi usado porque expira em 30 dias.
 
 1. No Neon, crie um projeto com PostgreSQL 18 na região **US East (N. Virginia)** e copie o
-   endereço de conexão **sem o _pooler_** (a atualização do banco precisa de uma conexão direta).
+   endereço de conexão **sem o _pooler_** (o nome do servidor não pode ter `-pooler`): a
+   atualização do banco precisa de uma conexão direta.
 2. No Render, escolha **New > Blueprint** e aponte para este repositório. O
    [`render.yaml`](render.yaml) descreve o serviço.
 3. Informe o endereço do banco em `DATABASE_URL`. Ele contém a senha: fica só no painel. O
    `JWT_ACCESS_SECRET` é gerado pelo próprio Render.
-4. Depois de publicado, confira o `TRUST_PROXY`, de que depende o limite de tentativas por
-   visitante. Abra o site e procure no log uma requisição sua: o campo `ip` precisa ser o seu IP
-   público. Se for o de um proxy, aumente o número; cada unidade corresponde a um endereço,
-   contado do fim de `forwardedFor`.
+4. Confira o `TRUST_PROXY`, de que depende o limite de tentativas por visitante. No log de uma
+   requisição sua, o campo `ip` precisa ser o seu IP público. No Render o valor é `3`: o fim de
+   `forwardedFor` traz o seu endereço, o da Cloudflare e um interno. Em outra hospedagem, conte
+   de novo.
 
 A cada push na `main`, o Render publica o commit **depois que a CI passa**. As _migrations_ rodam
 quando o container inicia. O link de convite usa o endereço do próprio serviço; com um domínio
