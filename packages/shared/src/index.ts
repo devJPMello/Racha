@@ -13,6 +13,7 @@ export * from './invites.js';
 export * from './labels.js';
 export * from './money.js';
 export * from './money-input.js';
+export * from './notifications.js';
 export * from './pagination.js';
 export * from './pix-charge.js';
 export * from './pix-key.js';

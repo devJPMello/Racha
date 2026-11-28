@@ -1,5 +1,6 @@
 import {
   activityTypeSchema,
+  devicePlatformSchema,
   expenseCategorySchema,
   groupRoleSchema,
   pixKeyTypeSchema,
@@ -14,6 +15,7 @@ describe('enums compartilhados', () => {
     ['SplitType', splitTypeSchema.options, $Enums.SplitType],
     ['ExpenseCategory', expenseCategorySchema.options, $Enums.ExpenseCategory],
     ['ActivityType', activityTypeSchema.options, $Enums.ActivityType],
+    ['DevicePlatform', devicePlatformSchema.options, $Enums.DevicePlatform],
   ])('%s é igual no @racha/shared e no banco', (_name, shared, database) => {
     expect([...shared]).toEqual(Object.values(database));
   });

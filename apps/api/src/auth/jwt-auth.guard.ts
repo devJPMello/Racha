@@ -23,13 +23,14 @@ export class JwtAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
-    const userId = scheme === 'Bearer' && token ? await this.accessTokens.verify(token) : null;
+    const session = scheme === 'Bearer' && token ? await this.accessTokens.verify(token) : null;
 
-    if (!userId) {
+    if (!session) {
       throw new AppException(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'Autenticação necessária');
     }
 
-    request.userId = userId;
+    request.userId = session.userId;
+    request.sessionId = session.sessionId;
     return true;
   }
 }

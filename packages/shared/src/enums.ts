@@ -8,6 +8,9 @@ export type GroupRole = z.infer<typeof groupRoleSchema>;
 export const pixKeyTypeSchema = z.enum(['CPF', 'CNPJ', 'EMAIL', 'PHONE', 'RANDOM']);
 export type PixKeyType = z.infer<typeof pixKeyTypeSchema>;
 
+export const devicePlatformSchema = z.enum(['ANDROID', 'IOS']);
+export type DevicePlatform = z.infer<typeof devicePlatformSchema>;
+
 export const splitTypeSchema = z.enum(['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES']);
 export type SplitType = z.infer<typeof splitTypeSchema>;
 

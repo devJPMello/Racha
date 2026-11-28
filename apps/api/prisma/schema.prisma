@@ -53,6 +53,11 @@ enum ExpenseCategory {
   OTHER
 }
 
+enum DevicePlatform {
+  ANDROID
+  IOS
+}
+
 enum ActivityType {
   GROUP_CREATED
   GROUP_UPDATED
@@ -83,6 +88,7 @@ model User {
   updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
 
   refreshTokens RefreshToken[]
+  pushDevices   PushDevice[]
   memberships   GroupMember[]
 }
 
@@ -101,6 +107,22 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+/// Aparelho que recebe notificações. Só vale enquanto a sessão que o registrou for válida.
+model PushDevice {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @db.Uuid
+  /// `familyId` dos refresh tokens do login que registrou o aparelho.
+  sessionId String         @unique @db.Uuid
+  /// Token do serviço de push da Expo.
+  token     String         @unique @db.VarChar(200)
+  platform  DevicePlatform
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Group {

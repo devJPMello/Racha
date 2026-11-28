@@ -11,6 +11,7 @@ import { type Env, validateEnv } from './config/env';
 import { ExpensesModule } from './expenses/expenses.module';
 import { GroupsModule } from './groups/groups.module';
 import { HealthModule } from './health/health.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SettlementsModule } from './settlements/settlements.module';
 import { UsersModule } from './users/users.module';
@@ -33,6 +34,7 @@ import { UsersModule } from './users/users.module';
     ExpensesModule,
     BalancesModule,
     SettlementsModule,
+    NotificationsModule,
     HealthModule,
   ],
   providers: [

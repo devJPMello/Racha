@@ -5,6 +5,7 @@ import { AppException } from '../common/errors/app.exception';
 import { generateToken, hashToken } from '../common/opaque-token';
 import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import type { Session } from './access-token.service';
 
 export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -15,7 +16,9 @@ type Failure = Extract<
   ErrorCode,
   'INVALID_REFRESH_TOKEN' | 'REFRESH_TOKEN_ALREADY_USED' | 'REFRESH_TOKEN_REUSED'
 >;
-type Rotation = { userId: string; token: string } | { failure: Failure };
+/** Token recém-emitido e a sessão (família) a que pertence. */
+export type IssuedRefreshToken = Session & { token: string };
+type Rotation = IssuedRefreshToken | { failure: Failure };
 
 const FAILURE_MESSAGES: Record<Failure, string> = {
   INVALID_REFRESH_TOKEN: 'Sessão inválida ou expirada. Entre novamente.',
@@ -39,14 +42,15 @@ export class RefreshTokenService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Inicia uma nova família de tokens (um login). */
-  async issue(userId: string): Promise<string> {
+  async issue(userId: string): Promise<IssuedRefreshToken> {
     await this.prisma.refreshToken.deleteMany({
       where: { userId, expiresAt: { lt: new Date() } },
     });
-    return this.create(this.prisma, userId, randomUUID());
+    const sessionId = randomUUID();
+    return { userId, sessionId, token: await this.create(this.prisma, userId, sessionId) };
   }
 
-  async rotate(token: string): Promise<{ userId: string; token: string }> {
+  async rotate(token: string): Promise<IssuedRefreshToken> {
     const found = await this.findByToken(token);
     if (!found) {
       throw failure('INVALID_REFRESH_TOKEN');
@@ -80,6 +84,7 @@ export class RefreshTokenService {
       await tx.refreshToken.update({ where: { id: current.id }, data: { revokedAt: now } });
       return {
         userId: current.userId,
+        sessionId: current.familyId,
         token: await this.create(tx, current.userId, current.familyId),
       };
     });
@@ -135,5 +140,7 @@ export class RefreshTokenService {
       where: { familyId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+    // Quem encerrou a sessão não deve continuar recebendo notificações no aparelho.
+    await tx.pushDevice.deleteMany({ where: { sessionId: familyId } });
   }
 }

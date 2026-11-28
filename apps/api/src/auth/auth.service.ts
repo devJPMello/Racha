@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { toUser, type UserRecord } from '../users/user.mapper';
 import { AccessTokenService } from './access-token.service';
 import { PasswordService } from './password.service';
-import { RefreshTokenService } from './refresh-token.service';
+import { type IssuedRefreshToken, RefreshTokenService } from './refresh-token.service';
 
 /** Sessão completa. O controller decide se o refresh token vai no corpo ou em um cookie. */
 export type IssuedSession = AuthSession & { refreshToken: string };
@@ -53,7 +53,7 @@ export class AuthService {
   async refresh(token: string): Promise<IssuedSession> {
     const rotated = await this.refreshTokens.rotate(token);
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: rotated.userId } });
-    return this.session(user, rotated.token);
+    return this.session(user, rotated);
   }
 
   logout(token: string): Promise<void> {
@@ -64,10 +64,10 @@ export class AuthService {
     return this.session(user, await this.refreshTokens.issue(user.id));
   }
 
-  private async session(user: UserRecord, refreshToken: string): Promise<IssuedSession> {
+  private async session(user: UserRecord, issued: IssuedRefreshToken): Promise<IssuedSession> {
     return {
-      accessToken: await this.accessTokens.sign(user.id),
-      refreshToken,
+      accessToken: await this.accessTokens.sign(issued),
+      refreshToken: issued.token,
       user: toUser(user),
     };
   }
