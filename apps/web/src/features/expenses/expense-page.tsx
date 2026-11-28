@@ -1,4 +1,4 @@
-import type { Expense, Group } from '@racha/shared';
+import { type Expense, type Group, today } from '@racha/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -8,7 +8,6 @@ import { Card } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { PageSpinner } from '../../components/ui/spinner';
 import { RequestError } from '../../lib/api/errors';
-import { today } from '../../lib/date';
 import { queryKeys } from '../../lib/query-keys';
 import { useGroupMutation } from '../groups/api';
 import { memberLabel } from '../groups/members';

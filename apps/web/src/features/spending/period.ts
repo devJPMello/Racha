@@ -1,5 +1,4 @@
-import { type SpendingQuery, spendingQuerySchema } from '@racha/shared';
-import { today } from '../../lib/date';
+import { type SpendingQuery, spendingQuerySchema, today } from '@racha/shared';
 
 export const PERIODS = {
   tudo: 'Tudo',

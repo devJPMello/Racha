@@ -1,6 +1,5 @@
-import { formatCents, type SpendingReport } from '@racha/shared';
+import { CATEGORY_LABELS, formatCents, type SpendingReport } from '@racha/shared';
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CATEGORY_LABELS } from '../../lib/labels';
 import { ChartCard, ChartTooltip, INITIAL_WIDTH, SERIES, shortLabel } from './chart-parts';
 
 const ROW_HEIGHT = 36;

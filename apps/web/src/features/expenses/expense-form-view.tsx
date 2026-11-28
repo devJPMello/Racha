@@ -1,12 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { expenseCategorySchema } from '@racha/shared';
+import { CATEGORY_LABELS, expenseCategorySchema } from '@racha/shared';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert } from '../../components/ui/alert';
 import { Button } from '../../components/ui/button';
 import { SelectField, TextField } from '../../components/ui/field';
 import { MoneyField } from '../../components/ui/money-field';
 import { showRequestError } from '../../lib/form-errors';
-import { CATEGORY_LABELS } from '../../lib/labels';
 import { expenseFormSchema, type ExpenseFormValues } from './expense-form';
 import { SplitEditor } from './split-editor';
 

@@ -1,5 +1,5 @@
+import { formatCentsInput, parseCentsInput } from '@racha/shared';
 import type { ComponentProps } from 'react';
-import { formatCentsInput, parseCentsInput } from '../../lib/decimal';
 import { TextField } from './field';
 
 type MoneyFieldProps = Omit<ComponentProps<typeof TextField>, 'value' | 'onChange' | 'type'> & {
