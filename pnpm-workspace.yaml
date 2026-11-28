@@ -2,6 +2,11 @@ packages:
   - apps/*
   - packages/*
 
+# Uma só versão do React no monorepo: a que o Expo fixa (o React Native recusa outra).
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0
+
 # O pnpm bloqueia scripts de instalação por padrão; liberamos só o que precisa compilar.
 allowBuilds:
   # Dependência opcional do Jest; já vem com binários prontos.
